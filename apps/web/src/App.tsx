@@ -4,20 +4,7 @@ import { metaFor } from './tools.ts';
 import { ToolIcon, SprocketMark } from './components/icons.tsx';
 import { ToolView } from './components/ToolView.tsx';
 
-const COMING_SOON = [
-  'Compress PDF',
-  'PDF to JPG',
-  'JPG to PDF',
-  'Word to PDF',
-  'Excel to PDF',
-  'Watermark',
-  'Page numbers',
-  'Protect PDF',
-  'Unlock PDF',
-  'Crop PDF',
-  'OCR PDF',
-  'AI Summarizer',
-];
+const COMING_SOON: string[] = [];
 
 export function App() {
   const [tools, setTools] = useState<ToolSummary[]>([]);
@@ -78,7 +65,7 @@ export function App() {
           </section>
 
           <section className="soon">
-            <h2>Coming next</h2>
+            <h2>More tools</h2>
             <ul>
               {COMING_SOON.map((name) => (
                 <li key={name}>{name}</li>
