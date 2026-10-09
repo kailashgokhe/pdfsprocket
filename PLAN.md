@@ -371,8 +371,7 @@ Default Project/
 4. Entry-point detection failed on Windows paths → `pathToFileURL()`
 
 **Next:**
-- [ ] Install git, `git init`, first commit
-- [ ] Next.js frontend (static export → Cloudflare Pages)
+- [x] Install git, `git init`, first commit
 - [ ] Remaining Phase 1 tools: Compress (Ghostscript), PDF→JPG, JPG→PDF, Word→PDF (LibreOffice), Watermark, Page numbers, Protect/Unlock, Crop
 - [ ] Rate limiting (anonymous: 3 jobs/hour/IP)
 - [ ] Oracle instance provisioning + deployment pipeline
@@ -408,6 +407,19 @@ apps/web/
 - Live server: `GET /` → HTTP 200 (title "PDFSprocket — Free Online PDF Tools"), both assets 200
 - `GET /api/tools` → merge-pdf, split-pdf, rotate-pdf
 
-**Note — `npm test` flakiness:** the two concurrent test files (core + api) both use a shared default workspace when run in parallel; a rare race produced a 404 on download. Running each file individually always passes. Fix in the next pass: force per-process workspace dir in test setup (already done for http.test.ts) and serialize `node --test`.
+**Fixed — download race (was misdiagnosed as test flakiness):** `WorkspaceHandle.write()` fired `writeFile()` without awaiting it, and `JobQueue#run` marked the job `done` immediately after. A download arriving right after `done` could `readResult()` before the bytes hit disk → intermittent 404. Fix: `write()` now returns `Promise<string>` and `#run` awaits `Promise.all(...)` before setting `result`/`done`.
+- `packages/core/src/types.ts` — `write(name, data): Promise<string>`
+- `packages/core/src/workspace.ts` — `async write()` awaits `writeFile`
+- `packages/core/src/queue.ts` — `await Promise.all(result.files.map(f => workspace.write(...)))`
+- `apps/api/src/test/tools.test.ts` — mock `write: async () => ''`
+- Verified: `npm test` run **6×** back-to-back → 27/27 every time (previously intermittent).
+
+### Phase 1a — Version control (DONE)
+
+- `git init -b main` in the project root.
+- Repo-local identity (not global): `kailash gokhe <gokhekailash@gmail.com>`.
+- `.gitattributes` added (`* text=auto eol=lf`, CRLF for `.bat`/`.cmd`) to stop line-ending churn across platforms.
+- First commit `4c928ed` — "Initial commit: PDFSprocket monorepo (core + API + web), merge/split/rotate tools" (40 files). No `node_modules`/`dist`/`runtime`/`.env` tracked.
+- Remote not configured yet (no GitHub push performed).
 
 
