@@ -1,0 +1,229 @@
+import { useEffect, useMemo, useState } from 'react';
+import { createJob, downloadUrl, fetchJob, type JobSnapshot, type ToolSummary } from '../api.ts';
+import { defaultValues, metaFor, type OptionField } from '../tools.ts';
+import { Dropzone } from './Dropzone.tsx';
+import { ToolIcon } from './icons.tsx';
+
+interface ToolViewProps {
+  tool: ToolSummary;
+  onBack(): void;
+}
+
+function Field({
+  field,
+  value,
+  visible,
+  onChange,
+}: {
+  field: OptionField;
+  value: string;
+  visible: boolean;
+  onChange(value: string): void;
+}) {
+  if (!visible) return null;
+  const label = (
+    <label className="field__label" htmlFor={field.name}>
+      {field.label}
+    </label>
+  );
+
+  return (
+    <div className="field">
+      {label}
+      {field.kind === 'select' && (
+        <select id={field.name} value={value} onChange={(event) => onChange(event.target.value)}>
+          {field.options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      )}
+      {field.kind === 'number' && (
+        <input
+          id={field.name}
+          type="number"
+          min={field.min}
+          max={field.max}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+        />
+      )}
+      {field.kind === 'text' && (
+        <input
+          id={field.name}
+          type="text"
+          placeholder={field.placeholder}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+        />
+      )}
+      {field.help && <p className="field__help">{field.help}</p>}
+    </div>
+  );
+}
+
+export function ToolView({ tool, onBack }: ToolViewProps) {
+  const meta = useMemo(() => metaFor(tool), [tool]);
+  const [files, setFiles] = useState<File[]>([]);
+  const [values, setValues] = useState<Record<string, string>>(() => defaultValues(meta));
+  const [job, setJob] = useState<JobSnapshot | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    setFiles([]);
+    setValues(defaultValues(meta));
+    setJob(null);
+    setError(null);
+  }, [meta]);
+
+  useEffect(() => {
+    if (!job || job.state === 'done' || job.state === 'failed') return;
+    const timer = setInterval(async () => {
+      try {
+        setJob(await fetchJob(job.jobId));
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : 'Could not read job status.');
+      }
+    }, 400);
+    return () => clearInterval(timer);
+  }, [job]);
+
+  const multiple = tool.limits.maxFiles > 1;
+  const enoughFiles = files.length >= tool.limits.minFiles;
+
+  async function submit() {
+    setError(null);
+    setJob(null);
+    setBusy(true);
+    try {
+      const options = meta.toOptions(values);
+      const jobId = await createJob(tool.id, files, options);
+      setJob({ jobId, toolId: tool.id, state: 'queued', createdAt: Date.now() });
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Upload failed.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="workspace">
+      <button type="button" className="back" onClick={onBack}>
+        ← All tools
+      </button>
+
+      <header className="workspace__head" style={{ borderColor: meta.accent }}>
+        <span className="workspace__icon" style={{ background: meta.accent }}>
+          <ToolIcon id={tool.id} size={26} />
+        </span>
+        <div>
+          <h2>{tool.title}</h2>
+          <p>{tool.summary}</p>
+        </div>
+      </header>
+
+      <div className="workspace__body">
+        <Dropzone
+          accept={meta.accept}
+          multiple={multiple}
+          maxFiles={tool.limits.maxFiles}
+          files={files}
+          onChange={setFiles}
+          onError={setError}
+        />
+
+        {meta.fields.length > 0 && (
+          <div className="options">
+            {meta.fields.map((field) => {
+              const visible =
+                field.name === 'ranges'
+                  ? values.mode === 'ranges'
+                  : field.name === 'every'
+                    ? values.mode === 'every'
+                    : true;
+              return (
+                <Field
+                  key={field.name}
+                  field={field}
+                  value={values[field.name] ?? ''}
+                  visible={visible}
+                  onChange={(next) => setValues((prev) => ({ ...prev, [field.name]: next }))}
+                />
+              );
+            })}
+          </div>
+        )}
+
+        {error && <p className="alert alert--error">{error}</p>}
+
+        {!job && (
+          <button
+            type="button"
+            className="cta"
+            style={{ background: meta.accent }}
+            disabled={!enoughFiles || busy}
+            onClick={submit}
+          >
+            {busy ? 'Uploading…' : tool.title}
+          </button>
+        )}
+
+        {!enoughFiles && !job && (
+          <p className="hint">
+            {tool.limits.minFiles > 1
+              ? `Add at least ${tool.limits.minFiles} PDFs to continue.`
+              : 'Add a PDF to continue.'}
+          </p>
+        )}
+
+        {job && (
+          <div className="result">
+            {job.state !== 'done' && job.state !== 'failed' && (
+              <p className="result__status">
+                <span className="spinner" /> {job.state === 'queued' ? 'Waiting in queue…' : 'Processing…'}
+              </p>
+            )}
+
+            {job.state === 'failed' && (
+              <p className="alert alert--error">{job.error?.message ?? 'Processing failed.'}</p>
+            )}
+
+            {job.state === 'done' && job.result && (
+              <>
+                <p className="result__status">✓ Done — {job.result.files.length} file(s) ready</p>
+                {job.result.warnings?.map((warning) => (
+                  <p key={warning} className="alert alert--warn">{warning}</p>
+                ))}
+                <ul className="downloads">
+                  {job.result.files.map((file, index) => (
+                    <li key={file.filename}>
+                      <span className="downloads__name">{file.filename}</span>
+                      <a className="download" href={downloadUrl(job.jobId, index)} download>
+                        Download
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+
+            {(job.state === 'done' || job.state === 'failed') && (
+              <button
+                type="button"
+                className="back"
+                onClick={() => {
+                  setJob(null);
+                  setFiles([]);
+                }}
+              >
+                Run again
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,27 @@
+{
+  "name": "pdfsprocket",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "tsc -b && npm run build:web",
+    "build:web": "npm run build --workspace @pdfsprocket/web",
+    "clean": "tsc -b --clean",
+    "typecheck": "tsc -b --pretty",
+    "dev:api": "npm run dev --workspace @pdfsprocket/api",
+    "dev:web": "npm run dev --workspace @pdfsprocket/web",
+    "start:api": "npm run start --workspace @pdfsprocket/api",
+    "preview:web": "npm run preview --workspace @pdfsprocket/web",
+    "test": "npm run test --workspace @pdfsprocket/core && npm run test --workspace @pdfsprocket/api"
+  },
+  "allowScripts": {
+    "esbuild@0.25.12": true
+  }
+}

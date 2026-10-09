@@ -1,0 +1,106 @@
+import { useCallback, useRef, useState } from 'react';
+import { humanSize } from '../api.ts';
+
+interface DropzoneProps {
+  accept: string;
+  multiple: boolean;
+  maxFiles: number;
+  files: File[];
+  onChange(files: File[]): void;
+  onError(message: string): void;
+}
+
+export function Dropzone({ accept, multiple, maxFiles, files, onChange, onError }: DropzoneProps) {
+  const [dragging, setDragging] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const addFiles = useCallback(
+    (incoming: FileList | null) => {
+      if (!incoming) return;
+      const picked = [...incoming];
+      const accepted = picked.filter((file) => file.type === accept || file.name.toLowerCase().endsWith('.pdf'));
+      if (accepted.length !== picked.length) {
+        onError('Only PDF files are supported.');
+      }
+      const next = multiple ? [...files, ...accepted].slice(0, maxFiles) : accepted.slice(0, maxFiles);
+      if (multiple && files.length + accepted.length > maxFiles) {
+        onError(`At most ${maxFiles} files are allowed.`);
+      }
+      onChange(next);
+    },
+    [accept, files, maxFiles, multiple, onChange, onError],
+  );
+
+  const remove = (index: number) => onChange(files.filter((_, i) => i !== index));
+  const move = (index: number, direction: -1 | 1) => {
+    const target = index + direction;
+    if (target < 0 || target >= files.length) return;
+    const next = [...files];
+    const a = next[index];
+    const b = next[target];
+    if (a && b) {
+      next[index] = b;
+      next[target] = a;
+      onChange(next);
+    }
+  };
+
+  return (
+    <div>
+      <div
+        className={`dropzone${dragging ? ' dropzone--active' : ''}`}
+        onDragOver={(event) => {
+          event.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(event) => {
+          event.preventDefault();
+          setDragging(false);
+          addFiles(event.dataTransfer.files);
+        }}
+        onClick={() => inputRef.current?.click()}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') inputRef.current?.click();
+        }}
+      >
+        <strong>Choose {multiple ? 'files' : 'a file'}</strong>
+        <span>or drop {multiple ? 'PDFs' : 'a PDF'} here</span>
+        <input
+          ref={inputRef}
+          type="file"
+          accept={accept}
+          multiple={multiple}
+          hidden
+          onChange={(event) => {
+            addFiles(event.target.files);
+            event.target.value = '';
+          }}
+        />
+      </div>
+
+      {files.length > 0 && (
+        <ul className="filelist">
+          {files.map((file, index) => (
+            <li key={`${file.name}-${index}`}>
+              <span className="filelist__name">
+                {multiple && <b className="filelist__index">{index + 1}</b>}
+                {file.name}
+              </span>
+              <span className="filelist__meta">{humanSize(file.size)}</span>
+              {multiple && (
+                <span className="filelist__actions">
+                  <button type="button" onClick={() => move(index, -1)} disabled={index === 0} aria-label="Move up">↑</button>
+                  <button type="button" onClick={() => move(index, 1)} disabled={index === files.length - 1} aria-label="Move down">↓</button>
+                </span>
+              )}
+              <button type="button" className="filelist__remove" onClick={() => remove(index)} aria-label="Remove">✕</button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
