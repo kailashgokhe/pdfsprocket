@@ -24,10 +24,11 @@ export function App() {
           <span className="brand__mark"><SprocketMark /></span>
           <span className="brand__name">PDF<span>Sprocket</span></span>
         </button>
-        <nav className="topbar__nav">
-          <a href="#tools">Tools</a>
-          <a href="#security">Security</a>
-        </nav>
+          <nav className="topbar__nav">
+            <a href="#tools">Tools</a>
+            <button type="button" style={{ background: 'none', border: 0, color: 'var(--muted)', fontWeight: 600, fontSize: 15 }} onClick={() => setSelected(null)}>Home</button>
+            <a href="#security">Security</a>
+          </nav>
       </header>
 
       {selected ? (
