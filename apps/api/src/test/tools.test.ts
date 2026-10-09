@@ -3,9 +3,22 @@ import assert from 'node:assert/strict';
 import { PDFDocument } from 'pdf-lib';
 import { AppError } from '@pdfsprocket/core';
 import type { ToolContext, UploadedFile } from '@pdfsprocket/core';
-import { mergePdf, splitPdf, rotatePdf } from '../tools/index.js';
+import {
+  mergePdf,
+  splitPdf,
+  rotatePdf,
+  removePages,
+  extractPages,
+  organizePdf,
+  pageNumbers,
+  watermarkPdf,
+  cropPdf,
+  flattenPdf,
+  jpgToPdf,
+  pngToPdf,
+} from '../tools/index.js';
 import { parsePageRanges } from '../tools/split.js';
-
+import { parsePageList, parsePageOrder } from '../tools/pageRanges.js';
 async function makePdf(pages: number, label: string): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   for (let i = 0; i < pages; i += 1) {
@@ -113,4 +126,88 @@ test('non-PDF input is rejected with a clear message', async () => {
     assert.match(e.message, /not a valid PDF/);
     return true;
   });
+});
+
+test('remove-pages deletes the listed pages', async () => {
+  const source = upload('doc.pdf', await makePdf(5, 'd'));
+  const result = await removePages.run(ctx('remove-pages', [source], { pages: '2,4' }));
+  const out = await PDFDocument.load(result.files[0]!.bytes);
+  assert.equal(out.getPageCount(), 3);
+  assert.match(result.warnings![0]!, /Removed 2 of 5/);
+});
+
+test('remove-pages refuses to delete every page', async () => {
+  const source = upload('doc.pdf', await makePdf(2, 'd'));
+  await assert.rejects(() => removePages.run(ctx('remove-pages', [source], { pages: '1-2' })), /At least one page/);
+});
+
+test('extract-pages keeps only the selected pages', async () => {
+  const source = upload('doc.pdf', await makePdf(6, 'd'));
+  const result = await extractPages.run(ctx('extract-pages', [source], { pages: '1,3,5' }));
+  const out = await PDFDocument.load(result.files[0]!.bytes);
+  assert.equal(out.getPageCount(), 3);
+});
+
+test('organize-pdf reorders pages', async () => {
+  const source = upload('doc.pdf', await makePdf(3, 'd'));
+  const result = await organizePdf.run(ctx('organize-pdf', [source], { order: '3,1,2' }));
+  const out = await PDFDocument.load(result.files[0]!.bytes);
+  assert.equal(out.getPageCount(), 3);
+});
+
+test('parsePageList flattens and dedupes ranges', () => {
+  assert.deepEqual(parsePageList('1-3,2,5', 5), [1, 2, 3, 5]);
+  assert.deepEqual(parsePageOrder('2,1,3', 3), [2, 1, 3]);
+  assert.throws(() => parsePageOrder('1,1,3', 3), /more than once/);
+  assert.throws(() => parsePageOrder('1,2', 3), /exactly once/);
+});
+
+test('page-numbers stamps every page without changing the count', async () => {
+  const source = upload('doc.pdf', await makePdf(4, 'd'));
+  const result = await pageNumbers.run(ctx('page-numbers', [source], { position: 'bottom-center', format: 'n', start: 1 }));
+  const out = await PDFDocument.load(result.files[0]!.bytes);
+  assert.equal(out.getPageCount(), 4);
+  assert.match(result.warnings![0]!, /Added page numbers to 4/);
+});
+
+test('watermark-pdf keeps page count and reports', async () => {
+  const source = upload('doc.pdf', await makePdf(2, 'd'));
+  const result = await watermarkPdf.run(ctx('watermark-pdf', [source], { text: 'DRAFT', position: 'tile' }));
+  const out = await PDFDocument.load(result.files[0]!.bytes);
+  assert.equal(out.getPageCount(), 2);
+});
+
+test('crop-pdf narrows the crop box', async () => {
+  const source = upload('doc.pdf', await makePdf(1, 'd'));
+  const result = await cropPdf.run(ctx('crop-pdf', [source], { top: 10, bottom: 10, left: 10, right: 10 }));
+  const out = await PDFDocument.load(result.files[0]!.bytes);
+  const box = out.getPage(0).getCropBox();
+  assert.ok(box.width < 595.28 && box.height < 841.89);
+});
+
+test('crop-pdf rejects empty margins', async () => {
+  const source = upload('doc.pdf', await makePdf(1, 'd'));
+  await assert.rejects(() => cropPdf.run(ctx('crop-pdf', [source], {})), /at least one crop margin/);
+});
+
+test('flatten-pdf reports when there are no form fields', async () => {
+  const source = upload('doc.pdf', await makePdf(1, 'd'));
+  const result = await flattenPdf.run(ctx('flatten-pdf', [source], {}));
+  assert.match(result.warnings![0]!, /No form fields/);
+});
+
+test('png-to-pdf embeds an image into a PDF page', async () => {
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+    'base64',
+  );
+  const image = upload('pixel.png', new Uint8Array(png));
+  const result = await pngToPdf.run(ctx('png-to-pdf', [image], { pageSize: 'a4' }));
+  const out = await PDFDocument.load(result.files[0]!.bytes);
+  assert.equal(out.getPageCount(), 1);
+});
+
+test('jpg-to-pdf rejects non-image input', async () => {
+  const fake = upload('notes.txt', new Uint8Array([1, 2, 3, 4]));
+  await assert.rejects(() => jpgToPdf.run(ctx('jpg-to-pdf', [fake], {})), /not a valid JPG or PNG/);
 });

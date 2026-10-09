@@ -2,6 +2,9 @@ import { PDFDocument } from 'pdf-lib';
 import { z } from 'zod';
 import { AppError, type ToolHandler, type ToolResult } from '@pdfsprocket/core';
 import { baseName, loadPdf } from './pdf.js';
+import { parsePageRanges, range } from './pageRanges.js';
+
+export { parsePageRanges } from './pageRanges.js';
 
 const optionsSchema = z.object({
   mode: z.enum(['ranges', 'every']).default('ranges'),
@@ -11,47 +14,6 @@ const optionsSchema = z.object({
 });
 
 type Options = z.infer<typeof optionsSchema>;
-
-/** Parses "1-3,5,8-" into 1-based page indices. Returns [] on empty input. */
-export function parsePageRanges(input: string, pageCount: number): number[][] {
-  const groups: number[][] = [];
-  const parts = input
-    .split(',')
-    .map((part) => part.trim())
-    .filter((part) => part.length > 0);
-
-  for (const part of parts) {
-    const match = /^(\d*)\s*-\s*(\d*)$/.exec(part) ?? /^(\d+)$/.exec(part);
-    if (!match) {
-      throw new AppError('VALIDATION_FAILED', `Invalid page range: "${part}". Use forms like 1-3, 5, or 8-.`);
-    }
-
-    if (match[0].includes('-')) {
-      const rawStart = match[1] ?? '';
-      const rawEnd = match[2] ?? '';
-      const start = rawStart ? Number(rawStart) : 1;
-      const end = rawEnd ? Number(rawEnd) : pageCount;
-      if (start < 1 || end > pageCount || start > end) {
-        throw new AppError('VALIDATION_FAILED', `Range "${part}" is outside 1-${pageCount}.`);
-      }
-      groups.push(range(start, end));
-    } else {
-      const page = Number(match[1]);
-      if (page < 1 || page > pageCount) {
-        throw new AppError('VALIDATION_FAILED', `Page ${page} is outside 1-${pageCount}.`);
-      }
-      groups.push([page]);
-    }
-  }
-
-  return groups;
-}
-
-function range(start: number, end: number): number[] {
-  const out: number[] = [];
-  for (let i = start; i <= end; i += 1) out.push(i);
-  return out;
-}
 
 export const splitPdf: ToolHandler = {
   descriptor: {

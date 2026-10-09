@@ -53,8 +53,10 @@ test('health endpoint responds', async () => {
 test('tool list exposes registered tools', async () => {
   const res = await app.inject({ method: 'GET', url: '/api/tools' });
   const { tools } = res.json<{ tools: { id: string }[] }>();
-  const ids = tools.map((t) => t.id).sort();
-  assert.deepEqual(ids, ['merge-pdf', 'rotate-pdf', 'split-pdf']);
+  const ids = tools.map((t) => t.id);
+  for (const expected of ['merge-pdf', 'split-pdf', 'rotate-pdf', 'remove-pages', 'extract-pages', 'organize-pdf', 'page-numbers', 'watermark-pdf', 'crop-pdf', 'jpg-to-pdf', 'png-to-pdf', 'flatten-pdf']) {
+    assert.ok(ids.includes(expected), `missing tool ${expected}`);
+  }
 });
 
 test('full merge workflow: upload → poll → download', async () => {
