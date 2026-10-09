@@ -21,6 +21,7 @@ import { parsePageRanges } from '../tools/split.js';
 import { parsePageList, parsePageOrder } from '../tools/pageRanges.js';
 import { requireBinary, resolveBinary } from '../tools/bin/exec.js';
 import { compressPdf, protectPdf } from '../tools/index.js';
+import { parseRegions } from '../tools/redact.js';
 async function makePdf(pages: number, label: string): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   for (let i = 0; i < pages; i += 1) {
@@ -241,6 +242,32 @@ test('protect-pdf requires an owner password before touching binaries', async ()
   await assert.rejects(() => protectPdf.run(ctx('protect-pdf', [source], {})), (e: unknown) => {
     // run() surfaces the raw schema error; the queue wraps it as AppError in production.
     assert.ok(e instanceof AppError || (e as { name?: string })?.name === 'ZodError');
+    return true;
+  });
+});
+
+test('parseRegions parses valid regions and rejects bad ones', () => {
+  assert.deepEqual(parseRegions('10,20,30,5'), [{ x: 10, y: 20, w: 30, h: 5 }]);
+  assert.equal(parseRegions('10,20,30,5;0,0,100,100').length, 2);
+  assert.throws(() => parseRegions('10,20,30'), /Invalid region/);
+  assert.throws(() => parseRegions('90,20,30,5'), /within 0-100/);
+});
+
+test('sign-pdf adds a signature without changing the page count', async () => {
+  const source = upload('contract.pdf', await makePdf(2, 'c'));
+  const { signPdf } = await import('../tools/index.js');
+  const result = await signPdf.run(ctx('sign-pdf', [source], { signerName: 'Kailash Gokhe' }));
+  const out = await PDFDocument.load(result.files[0]!.bytes);
+  assert.equal(out.getPageCount(), 2);
+  assert.match(result.warnings![0]!, /typed signature/);
+});
+
+test('ai-summarizer reports unavailable when AI/text extraction is not configured', async () => {
+  const source = upload('doc.pdf', await makePdf(1, 'd'));
+  const { aiSummarizer } = await import('../tools/index.js');
+  await assert.rejects(() => aiSummarizer.run(ctx('ai-summarizer', [source], {})), (e: unknown) => {
+    assert.ok(e instanceof AppError);
+    assert.ok(['TOOL_UNAVAILABLE', 'VALIDATION_FAILED'].includes(e.code));
     return true;
   });
 });

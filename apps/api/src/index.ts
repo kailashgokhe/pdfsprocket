@@ -15,6 +15,7 @@ import {
 } from '@pdfsprocket/core';
 import { buildRegistry } from './tools/index.js';
 import { LIMITS, parseOptions } from './http/request.js';
+import { createRateLimiter } from './http/rateLimit.js';
 
 const PORT = Number(process.env.PORT ?? 8080);
 const HOST = process.env.HOST ?? '0.0.0.0';
@@ -26,6 +27,10 @@ const WEB_DIST = resolve(here, '..', '..', 'web', 'dist');
 export async function buildServer() {
   const registry = buildRegistry();
   const queue = new JobQueue(registry, { concurrency: Number(process.env.JOB_CONCURRENCY ?? 4) });
+  const limiter = createRateLimiter({
+    max: Number(process.env.PDFSPROCKET_RATE_MAX ?? 30),
+    windowMs: Number(process.env.PDFSPROCKET_RATE_WINDOW_MS ?? 60 * 60 * 1000),
+  });
 
   const app = Fastify({ logger: process.env.NODE_ENV !== 'test', bodyLimit: 1024 * 1024 });
 
@@ -65,6 +70,15 @@ export async function buildServer() {
 
   app.post('/api/tools/:toolId/jobs', async (request, reply) => {
     const { toolId } = request.params as { toolId: string };
+
+    const limit = limiter.check(request.ip);
+    reply.header('x-ratelimit-remaining', String(limit.remaining));
+    if (!limit.allowed) {
+      reply.header('retry-after', String(limit.retryAfterSeconds));
+      return reply.status(429).send({
+        error: { code: 'RATE_LIMITED', message: `Too many requests. Try again in ${limit.retryAfterSeconds}s.` },
+      });
+    }
 
     if (!request.isMultipart()) {
       throw new AppError('BAD_REQUEST', 'Expected a multipart/form-data upload.');

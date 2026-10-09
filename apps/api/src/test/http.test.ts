@@ -7,6 +7,7 @@ import { PDFDocument } from 'pdf-lib';
 
 process.env.PDFSPROCKET_WORKSPACE = await mkdtemp(join(tmpdir(), 'sprocket-api-'));
 process.env.NODE_ENV = 'test';
+process.env.PDFSPROCKET_RATE_MAX = '1000';
 
 const { buildServer } = await import('../index.js');
 

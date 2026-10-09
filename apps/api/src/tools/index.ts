@@ -17,6 +17,9 @@ import { pdfToPdfa } from './pdfToPdfa.js';
 import { makeOfficeToPdfTool } from './officeToPdf.js';
 import { ocrPdf } from './ocr.js';
 import { htmlToPdf } from './htmlToPdf.js';
+import { redactPdf } from './redact.js';
+import { signPdf } from './sign.js';
+import { aiSummarizer, translatePdf } from './ai.js';
 
 export const jpgToPdf = makeImagesToPdfTool('jpg-to-pdf');
 export const pngToPdf = makeImagesToPdfTool('png-to-pdf');
@@ -66,6 +69,10 @@ const ALL = [
   powerpointToPdf,
   ocrPdf,
   htmlToPdf,
+  redactPdf,
+  signPdf,
+  aiSummarizer,
+  translatePdf,
 ];
 
 export function buildRegistry(): ToolRegistry {
@@ -93,4 +100,8 @@ export {
   pdfToPdfa,
   ocrPdf,
   htmlToPdf,
+  redactPdf,
+  signPdf,
+  aiSummarizer,
+  translatePdf,
 };
