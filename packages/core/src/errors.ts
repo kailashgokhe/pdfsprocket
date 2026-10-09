@@ -5,6 +5,7 @@ export type ErrorCode =
   | 'TOO_MANY_FILES'
   | 'FILE_TOO_LARGE'
   | 'PROCESSING_FAILED'
+  | 'TOOL_UNAVAILABLE'
   | 'NOT_FOUND';
 
 const STATUS: Record<ErrorCode, number> = {
@@ -14,6 +15,7 @@ const STATUS: Record<ErrorCode, number> = {
   TOO_MANY_FILES: 413,
   FILE_TOO_LARGE: 413,
   PROCESSING_FAILED: 500,
+  TOOL_UNAVAILABLE: 503,
   NOT_FOUND: 404,
 };
 

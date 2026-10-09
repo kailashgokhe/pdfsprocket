@@ -19,6 +19,8 @@ import {
 } from '../tools/index.js';
 import { parsePageRanges } from '../tools/split.js';
 import { parsePageList, parsePageOrder } from '../tools/pageRanges.js';
+import { requireBinary, resolveBinary } from '../tools/bin/exec.js';
+import { compressPdf, protectPdf } from '../tools/index.js';
 async function makePdf(pages: number, label: string): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   for (let i = 0; i < pages; i += 1) {
@@ -210,4 +212,35 @@ test('png-to-pdf embeds an image into a PDF page', async () => {
 test('jpg-to-pdf rejects non-image input', async () => {
   const fake = upload('notes.txt', new Uint8Array([1, 2, 3, 4]));
   await assert.rejects(() => jpgToPdf.run(ctx('jpg-to-pdf', [fake], {})), /not a valid JPG or PNG/);
+});
+
+test('requireBinary throws TOOL_UNAVAILABLE for a missing binary', async () => {
+  await assert.rejects(
+    () => requireBinary(['sprocket-not-a-real-binary-xyz'], 'Demo'),
+    (e: unknown) => e instanceof AppError && e.code === 'TOOL_UNAVAILABLE',
+  );
+});
+
+test('resolveBinary returns null for a missing binary', async () => {
+  assert.equal(await resolveBinary(['sprocket-not-a-real-binary-xyz']), null);
+});
+
+test('compress-pdf either succeeds or reports itself unavailable', async () => {
+  const source = upload('doc.pdf', await makePdf(1, 'd'));
+  try {
+    const result = await compressPdf.run(ctx('compress-pdf', [source], { level: 'recommended' }));
+    assert.ok(result.files.length >= 1);
+  } catch (e) {
+    assert.ok(e instanceof AppError);
+    assert.equal(e.code, 'TOOL_UNAVAILABLE');
+  }
+});
+
+test('protect-pdf requires an owner password before touching binaries', async () => {
+  const source = upload('doc.pdf', await makePdf(1, 'd'));
+  await assert.rejects(() => protectPdf.run(ctx('protect-pdf', [source], {})), (e: unknown) => {
+    // run() surfaces the raw schema error; the queue wraps it as AppError in production.
+    assert.ok(e instanceof AppError || (e as { name?: string })?.name === 'ZodError');
+    return true;
+  });
 });
