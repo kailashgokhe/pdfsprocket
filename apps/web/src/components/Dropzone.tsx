@@ -3,6 +3,7 @@ import { humanSize } from '../api.ts';
 
 interface DropzoneProps {
   accept: string;
+  kindLabel: string;
   multiple: boolean;
   maxFiles: number;
   files: File[];
@@ -10,17 +11,30 @@ interface DropzoneProps {
   onError(message: string): void;
 }
 
-export function Dropzone({ accept, multiple, maxFiles, files, onChange, onError }: DropzoneProps) {
+function matchesAccept(file: File, tokens: string[]): boolean {
+  const name = file.name.toLowerCase();
+  const type = file.type.toLowerCase();
+  return tokens.some((token) => {
+    const value = token.trim().toLowerCase();
+    if (!value) return false;
+    if (value.startsWith('.')) return name.endsWith(value);
+    if (value.includes('/*')) return type.startsWith(value.slice(0, value.indexOf('/*')));
+    return type === value;
+  });
+}
+
+export function Dropzone({ accept, kindLabel, multiple, maxFiles, files, onChange, onError }: DropzoneProps) {
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const tokens = accept.split(',');
 
   const addFiles = useCallback(
     (incoming: FileList | null) => {
       if (!incoming) return;
       const picked = [...incoming];
-      const accepted = picked.filter((file) => file.type === accept || file.name.toLowerCase().endsWith('.pdf'));
+      const accepted = picked.filter((file) => matchesAccept(file, tokens));
       if (accepted.length !== picked.length) {
-        onError('Only PDF files are supported.');
+        onError(`Only ${kindLabel} files are supported here.`);
       }
       const next = multiple ? [...files, ...accepted].slice(0, maxFiles) : accepted.slice(0, maxFiles);
       if (multiple && files.length + accepted.length > maxFiles) {
@@ -28,7 +42,7 @@ export function Dropzone({ accept, multiple, maxFiles, files, onChange, onError 
       }
       onChange(next);
     },
-    [accept, files, maxFiles, multiple, onChange, onError],
+    [files, kindLabel, maxFiles, multiple, onChange, onError, tokens],
   );
 
   const remove = (index: number) => onChange(files.filter((_, i) => i !== index));
@@ -66,8 +80,8 @@ export function Dropzone({ accept, multiple, maxFiles, files, onChange, onError 
           if (event.key === 'Enter' || event.key === ' ') inputRef.current?.click();
         }}
       >
-        <strong>Choose {multiple ? 'files' : 'a file'}</strong>
-        <span>or drop {multiple ? 'PDFs' : 'a PDF'} here</span>
+        <strong>Choose {multiple ? `${kindLabel} files` : `a ${kindLabel} file`}</strong>
+        <span>or drop {multiple ? 'them' : 'it'} here</span>
         <input
           ref={inputRef}
           type="file"

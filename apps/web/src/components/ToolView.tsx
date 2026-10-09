@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+﻿import { useEffect, useMemo, useState } from 'react';
 import { createJob, downloadUrl, fetchJob, type JobSnapshot, type ToolSummary } from '../api.ts';
-import { defaultValues, metaFor, type OptionField } from '../tools.ts';
+import { defaultValues, metaFor, missingRequired, visibleFields, type OptionField } from '../tools.ts';
 import { Dropzone } from './Dropzone.tsx';
 import { ToolIcon } from './icons.tsx';
 
@@ -8,22 +8,19 @@ interface ToolViewProps {
   tool: ToolSummary;
   onBack(): void;
 }
-
 function Field({
   field,
   value,
-  visible,
   onChange,
 }: {
   field: OptionField;
   value: string;
-  visible: boolean;
   onChange(value: string): void;
 }) {
-  if (!visible) return null;
   const label = (
     <label className="field__label" htmlFor={field.name}>
       {field.label}
+      {field.required && <span style={{ color: '#dc2626' }}>*</span>}
     </label>
   );
 
@@ -45,6 +42,7 @@ function Field({
           type="number"
           min={field.min}
           max={field.max}
+          step={field.step}
           value={value}
           onChange={(event) => onChange(event.target.value)}
         />
@@ -57,6 +55,27 @@ function Field({
           value={value}
           onChange={(event) => onChange(event.target.value)}
         />
+      )}
+      {field.kind === 'textarea' && (
+        <textarea
+          id={field.name}
+          rows={4}
+          placeholder={field.placeholder}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          style={{ resize: 'vertical' }}
+        />
+      )}
+      {field.kind === 'checkbox' && (
+        <label style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <input
+            id={field.name}
+            type="checkbox"
+            checked={value === 'true'}
+            onChange={(event) => onChange(event.target.checked ? 'true' : 'false')}
+          />
+          <span style={{ fontSize: '14px', color: 'var(--muted)' }}>{field.label}</span>
+        </label>
       )}
       {field.help && <p className="field__help">{field.help}</p>}
     </div>
@@ -92,6 +111,8 @@ export function ToolView({ tool, onBack }: ToolViewProps) {
 
   const multiple = tool.limits.maxFiles > 1;
   const enoughFiles = files.length >= tool.limits.minFiles;
+  const fields = visibleFields(meta, values);
+  const requiredMissing = missingRequired(meta, values);
 
   async function submit() {
     setError(null);
@@ -111,7 +132,7 @@ export function ToolView({ tool, onBack }: ToolViewProps) {
   return (
     <section className="workspace">
       <button type="button" className="back" onClick={onBack}>
-        ← All tools
+        â† All tools
       </button>
 
       <header className="workspace__head" style={{ borderColor: meta.accent }}>
@@ -127,6 +148,7 @@ export function ToolView({ tool, onBack }: ToolViewProps) {
       <div className="workspace__body">
         <Dropzone
           accept={meta.accept}
+          kindLabel={meta.kindLabel}
           multiple={multiple}
           maxFiles={tool.limits.maxFiles}
           files={files}
@@ -136,23 +158,14 @@ export function ToolView({ tool, onBack }: ToolViewProps) {
 
         {meta.fields.length > 0 && (
           <div className="options">
-            {meta.fields.map((field) => {
-              const visible =
-                field.name === 'ranges'
-                  ? values.mode === 'ranges'
-                  : field.name === 'every'
-                    ? values.mode === 'every'
-                    : true;
-              return (
-                <Field
-                  key={field.name}
-                  field={field}
-                  value={values[field.name] ?? ''}
-                  visible={visible}
-                  onChange={(next) => setValues((prev) => ({ ...prev, [field.name]: next }))}
-                />
-              );
-            })}
+            {fields.map((field) => (
+              <Field
+                key={field.name}
+                field={field}
+                value={values[field.name] ?? (field.kind === 'checkbox' ? 'false' : '')}
+                onChange={(next) => setValues((prev) => ({ ...prev, [field.name]: next }))}
+              />
+            ))}
           </div>
         )}
 
@@ -163,26 +176,29 @@ export function ToolView({ tool, onBack }: ToolViewProps) {
             type="button"
             className="cta"
             style={{ background: meta.accent }}
-            disabled={!enoughFiles || busy}
+            disabled={!enoughFiles || busy || requiredMissing.length > 0}
             onClick={submit}
           >
-            {busy ? 'Uploading…' : tool.title}
+            {busy ? 'Uploadingâ€¦' : tool.title}
           </button>
         )}
 
         {!enoughFiles && !job && (
           <p className="hint">
             {tool.limits.minFiles > 1
-              ? `Add at least ${tool.limits.minFiles} PDFs to continue.`
-              : 'Add a PDF to continue.'}
+              ? `Add at least ${tool.limits.minFiles} files to continue.`
+              : `Add a ${meta.kindLabel.toLowerCase()} to continue.`}
           </p>
+        )}
+        {enoughFiles && requiredMissing.length > 0 && !job && (
+          <p className="hint">Fill the required fields to continue.</p>
         )}
 
         {job && (
           <div className="result">
             {job.state !== 'done' && job.state !== 'failed' && (
               <p className="result__status">
-                <span className="spinner" /> {job.state === 'queued' ? 'Waiting in queue…' : 'Processing…'}
+                <span className="spinner" /> {job.state === 'queued' ? 'Waiting in queueâ€¦' : 'Processingâ€¦'}
               </p>
             )}
 
@@ -192,7 +208,7 @@ export function ToolView({ tool, onBack }: ToolViewProps) {
 
             {job.state === 'done' && job.result && (
               <>
-                <p className="result__status">✓ Done — {job.result.files.length} file(s) ready</p>
+                <p className="result__status">âœ“ Done â€” {job.result.files.length} file(s) ready</p>
                 {job.result.warnings?.map((warning) => (
                   <p key={warning} className="alert alert--warn">{warning}</p>
                 ))}

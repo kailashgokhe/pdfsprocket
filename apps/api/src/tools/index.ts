@@ -20,6 +20,8 @@ import { htmlToPdf } from './htmlToPdf.js';
 import { redactPdf } from './redact.js';
 import { signPdf } from './sign.js';
 import { aiSummarizer, translatePdf } from './ai.js';
+import { pdfToMarkdown } from './pdfToMarkdown.js';
+import { comparePdf } from './compare.js';
 
 export const jpgToPdf = makeImagesToPdfTool('jpg-to-pdf');
 export const pngToPdf = makeImagesToPdfTool('png-to-pdf');
@@ -73,6 +75,8 @@ const ALL = [
   signPdf,
   aiSummarizer,
   translatePdf,
+  pdfToMarkdown,
+  comparePdf,
 ];
 
 export function buildRegistry(): ToolRegistry {
@@ -104,4 +108,6 @@ export {
   signPdf,
   aiSummarizer,
   translatePdf,
+  pdfToMarkdown,
+  comparePdf,
 };
