@@ -13,6 +13,7 @@ import {
   type UploadedFile,
 } from '@pdfsprocket/core';
 import { buildRegistry } from './tools/index.js';
+import { availabilityFor, probeAvailabilityDeps } from './tools/availability.js';
 import { LIMITS, parseOptions } from './http/request.js';
 import { createRateLimiter } from './http/rateLimit.js';
 import { errorHandler } from './http/errors.js';
@@ -21,6 +22,11 @@ const PORT = Number(process.env.PORT ?? 8080);
 const HOST = process.env.HOST ?? '0.0.0.0';
 const SITE_ORIGIN = process.env.PDFSPROCKET_SITE_ORIGIN ?? 'https://pdfsprocket.com';
 const ADSENSE_PUBLISHER_ID = (process.env.PDFSPROCKET_ADSENSE_PUBLISHER_ID ?? '').trim();
+// Behind a reverse proxy / load balancer (nginx, Caddy, a cloud LB) set
+// PDFSPROCKET_TRUST_PROXY=true so request.ip reflects the real client via
+// X-Forwarded-For. Keep it false (safe default) when the API is exposed
+// directly, otherwise clients can spoof the header. See the deploy notes.
+const TRUST_PROXY = /^(1|true|yes)$/i.test((process.env.PDFSPROCKET_TRUST_PROXY ?? '').trim());
 
 const here = dirname(fileURLToPath(import.meta.url));
 // apps/api/dist -> apps/web/dist (built production frontend)
@@ -39,23 +45,26 @@ function resolvePrerendered(path: string): string | null {
 
 export async function buildServer() {
   const registry = buildRegistry();
+  const availability = availabilityFor(
+    registry.list().map((t) => t.descriptor.id),
+    await probeAvailabilityDeps(),
+  );
   const queue = new JobQueue(registry, { concurrency: Number(process.env.JOB_CONCURRENCY ?? 4) });
   const limiter = createRateLimiter({
-    max: Number(process.env.PDFSPROCKET_RATE_MAX ?? 30),
+    max: Number(process.env.PDFSPROCKET_RATE_MAX ?? 120),
     windowMs: Number(process.env.PDFSPROCKET_RATE_WINDOW_MS ?? 60 * 60 * 1000),
   });
 
   // Deployment / proxy assumptions (do NOT change without updating this note):
-  // `trustProxy` is intentionally left at Fastify's safe default (false). That
-  // means `request.ip` is the address of the direct TCP peer and the
-  // X-Forwarded-For header is ignored. Consequence: the per-IP rate limiter
-  // keys on the immediate peer. If this service is later placed behind a
-  // reverse proxy / load balancer (e.g. nginx, Caddy, a cloud LB), every
-  // request will appear to come from the proxy, so the rate limit would apply
-  // to the proxy as a whole. Enabling `trustProxy` fixes that but also lets
-  // clients spoof X-Forwarded-For unless the proxy is configured to overwrite
-  // it. Until the real deployment topology is known, keep the safe default.
-  const app = Fastify({ logger: process.env.NODE_ENV !== 'test', bodyLimit: 1024 * 1024 });
+  // `trustProxy` follows the PDFSPROCKET_TRUST_PROXY env flag. It is off by
+  // default: `request.ip` is then the direct TCP peer and X-Forwarded-For is
+  // ignored, so the per-IP rate limiter keys on the immediate peer. When the
+  // service sits behind a reverse proxy / load balancer (nginx, Caddy, a cloud
+  // LB), set PDFSPROCKET_TRUST_PROXY=true so the limiter sees the real client
+  // IP via X-Forwarded-For. Only enable it when the proxy is trusted and is
+  // configured to overwrite (not append to) X-Forwarded-For, otherwise clients
+  // could spoof the header. See deploy/nginx.conf and README.
+  const app = Fastify({ logger: process.env.NODE_ENV !== 'test', bodyLimit: 1024 * 1024, trustProxy: TRUST_PROXY });
 
   app.register(multipart, {
     limits: {
@@ -81,7 +90,18 @@ export async function buildServer() {
 
   app.get('/sitemap.xml', async (_r, rep) => {
     rep.header('content-type', 'application/xml');
-    const paths = ['', 'about', 'contact', 'privacy', 'terms', 'disclaimer', ...registry.list().map((t) => t.descriptor.id)];
+    const paths = [
+      '',
+      'about',
+      'contact',
+      'privacy',
+      'terms',
+      'disclaimer',
+      ...registry
+        .list()
+        .filter((t) => availability[t.descriptor.id] !== false)
+        .map((t) => t.descriptor.id),
+    ];
     const urls = paths
       .map((p) => {
         // Only include <lastmod> when we have a reliable date: the file's own
@@ -112,6 +132,7 @@ export async function buildServer() {
       title: descriptor.title,
       summary: descriptor.summary,
       category: descriptor.category,
+      available: availability[descriptor.id] ?? true,
       limits: {
         minFiles: descriptor.minFiles,
         maxFiles: descriptor.maxFiles,
@@ -122,6 +143,21 @@ export async function buildServer() {
 
   app.post('/api/tools/:toolId/jobs', async (request, reply) => {
     const { toolId } = request.params as { toolId: string };
+
+    // Unknown tool -> 404 (do not waste an upload parse on it).
+    if (!(toolId in availability)) {
+      return reply.status(404).send({
+        error: { code: 'TOOL_NOT_FOUND', message: `Unknown tool: ${toolId}` },
+      });
+    }
+
+    // Fail fast for tools whose optional dependencies are missing on this host,
+    // before we rate-limit, parse or store the upload.
+    if (availability[toolId] === false) {
+      return reply.status(503).send({
+        error: { code: 'TOOL_UNAVAILABLE', message: 'This tool is not available on this server right now.' },
+      });
+    }
 
     const limit = limiter.check(request.ip);
     reply.header('x-ratelimit-remaining', String(limit.remaining));

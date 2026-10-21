@@ -60,6 +60,28 @@ test('tool list exposes registered tools', async () => {
   }
 });
 
+test('every tool reports a boolean availability flag', async () => {
+  const res = await app.inject({ method: 'GET', url: '/api/tools' });
+  const { tools } = res.json<{ tools: { id: string; available: unknown }[] }>();
+  assert.ok(tools.length > 0);
+  for (const tool of tools) {
+    assert.equal(typeof tool.available, 'boolean', `${tool.id} must expose a boolean available flag`);
+  }
+  // Tools backed only by bundled libraries are always available.
+  const merge = tools.find((t) => t.id === 'merge-pdf');
+  assert.equal(merge?.available, true);
+});
+
+test('unavailable tools reject job creation with 503', async () => {
+  const res = await app.inject({ method: 'GET', url: '/api/tools' });
+  const { tools } = res.json<{ tools: { id: string; available: boolean }[] }>();
+  const unavailable = tools.find((t) => !t.available);
+  if (!unavailable) return; // host has every optional binary installed
+  const created = await submit(unavailable.id, [{ name: 'a', body: await makePdf(1), filename: 'x.pdf' }]);
+  assert.equal(created.statusCode, 503);
+  assert.equal(created.json<{ error: { code: string } }>().error.code, 'TOOL_UNAVAILABLE');
+});
+
 test('full merge workflow: upload → poll → download', async () => {
   const a = await makePdf(2);
   const b = await makePdf(3);

@@ -94,7 +94,10 @@ export function App({ initialTools = [] }: { initialTools?: ToolSummary[] } = {}
 
 function Home({ tools, error, onSelect }: { tools: ToolSummary[]; error: string | null; onSelect: (t: ToolSummary) => void }) {
   const [query, setQuery] = useState('');
-  const filtered = tools.filter((t) => {
+  // Only surface tools this server can actually run; never show a broken tool
+  // as if it worked.
+  const catalog = tools.filter((t) => t.available !== false);
+  const filtered = catalog.filter((t) => {
     const q = query.toLowerCase();
     return !q || t.title.toLowerCase().includes(q) || t.summary.toLowerCase().includes(q) || t.id.toLowerCase().includes(q);
   });
@@ -139,7 +142,7 @@ function Home({ tools, error, onSelect }: { tools: ToolSummary[]; error: string 
         <h2 id="popular-heading">Popular tools</h2>
         <ul className="popular__list">
           {POPULAR_IDS.map((id) => {
-            const tool = tools.find((t) => t.id === id);
+            const tool = catalog.find((t) => t.id === id);
             if (!tool) return null;
             return (
               <li key={id}>
@@ -180,7 +183,9 @@ function ToolPage({ tools, onBack }: { tools: ToolSummary[]; onBack: () => void 
   if (!tool) {
     return <NotFound onBack={onBack} />;
   }
-  const related = tools.filter((t) => t.id !== tool.id && t.category === tool.category).slice(0, 4);
+  const related = tools
+    .filter((t) => t.id !== tool.id && t.category === tool.category && t.available !== false)
+    .slice(0, 4);
   return <ToolView tool={tool} related={related} onBack={onBack} />;
 }
 

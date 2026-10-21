@@ -9,6 +9,7 @@ interface DropzoneProps {
   files: File[];
   onChange(files: File[]): void;
   onError(message: string): void;
+  disabled?: boolean;
 }
 
 function matchesAccept(file: File, tokens: string[]): boolean {
@@ -23,14 +24,14 @@ function matchesAccept(file: File, tokens: string[]): boolean {
   });
 }
 
-export function Dropzone({ accept, kindLabel, multiple, maxFiles, files, onChange, onError }: DropzoneProps) {
+export function Dropzone({ accept, kindLabel, multiple, maxFiles, files, onChange, onError, disabled = false }: DropzoneProps) {
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const tokens = accept.split(',');
 
   const addFiles = useCallback(
     (incoming: FileList | null) => {
-      if (!incoming) return;
+      if (disabled || !incoming) return;
       const picked = [...incoming];
       const accepted = picked.filter((file) => matchesAccept(file, tokens));
       if (accepted.length !== picked.length) {
@@ -62,10 +63,10 @@ export function Dropzone({ accept, kindLabel, multiple, maxFiles, files, onChang
   return (
     <div>
       <div
-        className={`dropzone${dragging ? ' dropzone--active' : ''}`}
+        className={`dropzone${dragging ? ' dropzone--active' : ''}${disabled ? ' dropzone--off' : ''}`}
         onDragOver={(event) => {
           event.preventDefault();
-          setDragging(true);
+          if (!disabled) setDragging(true);
         }}
         onDragLeave={() => setDragging(false)}
         onDrop={(event) => {
@@ -73,11 +74,14 @@ export function Dropzone({ accept, kindLabel, multiple, maxFiles, files, onChang
           setDragging(false);
           addFiles(event.dataTransfer.files);
         }}
-        onClick={() => inputRef.current?.click()}
+        onClick={() => {
+          if (!disabled) inputRef.current?.click();
+        }}
         role="button"
-        tabIndex={0}
+        aria-disabled={disabled}
+        tabIndex={disabled ? -1 : 0}
         onKeyDown={(event) => {
-          if (event.key === 'Enter' || event.key === ' ') inputRef.current?.click();
+          if (!disabled && (event.key === 'Enter' || event.key === ' ')) inputRef.current?.click();
         }}
       >
         <strong>Choose {multiple ? `${kindLabel} files` : `a ${kindLabel} file`}</strong>
@@ -88,6 +92,7 @@ export function Dropzone({ accept, kindLabel, multiple, maxFiles, files, onChang
           accept={accept}
           multiple={multiple}
           hidden
+          disabled={disabled}
           onChange={(event) => {
             addFiles(event.target.files);
             event.target.value = '';

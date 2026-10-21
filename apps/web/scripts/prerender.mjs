@@ -37,11 +37,24 @@ async function loadTools() {
   if (existsSync(registryPath)) {
     const mod = await import(pathToFileURL(registryPath).href);
     const registry = mod.buildRegistry();
+    const ids = registry.list().map(({ descriptor }) => descriptor.id);
+
+    // Probe optional dependencies (Ghostscript, qpdf, LibreOffice, ocrmypdf,
+    // puppeteer, AI key) so the prerendered HTML hides tools this host cannot
+    // actually run. Falls back to "available" if the probe module is missing.
+    let availability = {};
+    const availabilityPath = resolve(webRoot, '..', 'api', 'dist', 'tools', 'availability.js');
+    if (existsSync(availabilityPath)) {
+      const avail = await import(pathToFileURL(availabilityPath).href);
+      availability = avail.availabilityFor(ids, await avail.probeAvailabilityDeps());
+    }
+
     return registry.list().map(({ descriptor }) => ({
       id: descriptor.id,
       title: descriptor.title,
       summary: descriptor.summary,
       category: descriptor.category,
+      available: availability[descriptor.id] ?? true,
       limits: {
         minFiles: descriptor.minFiles,
         maxFiles: descriptor.maxFiles,

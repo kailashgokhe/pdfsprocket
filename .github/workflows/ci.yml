@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Typecheck + tests
+        run: npm test
+      - name: Build (api + prerendered web)
+        run: npm run build
+        env:
+          # Prerendering refuses a localhost origin, so give it a real-looking one.
+          PDFSPROCKET_SITE_ORIGIN: https://pdfsprocket.com
+          VITE_SITE_ORIGIN: https://pdfsprocket.com

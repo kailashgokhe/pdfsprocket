@@ -3,6 +3,7 @@ export interface ToolSummary {
   title: string;
   summary: string;
   category: string;
+  available?: boolean;
   limits: { minFiles: number; maxFiles: number; maxBytesPerFile: number };
 }
 

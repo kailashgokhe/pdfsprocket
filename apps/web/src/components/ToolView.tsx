@@ -89,6 +89,7 @@ function Field({
 export function ToolView({ tool, related = [], onBack }: ToolViewProps) {
   const meta = useMemo(() => metaFor(tool), [tool]);
   const content = useMemo(() => contentFor(tool.id, tool.title, tool.summary), [tool]);
+  const unavailable = tool.available === false;
   const [files, setFiles] = useState<File[]>([]);
   const [values, setValues] = useState<Record<string, string>>(() => defaultValues(meta));
   const [job, setJob] = useState<JobSnapshot | null>(null);
@@ -137,6 +138,13 @@ export function ToolView({ tool, related = [], onBack }: ToolViewProps) {
   return (
     <>
     <section className="workspace">
+      <nav className="breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li><Link to="/">Home</Link></li>
+          <li><Link to="/#tools">All tools</Link></li>
+          <li aria-current="page">{tool.title}</li>
+        </ol>
+      </nav>
       <button type="button" className="back" onClick={onBack}>
         ← All tools
       </button>
@@ -151,6 +159,13 @@ export function ToolView({ tool, related = [], onBack }: ToolViewProps) {
         </div>
       </header>
 
+      {unavailable && (
+        <p className="alert alert--warn">
+          This tool is temporarily unavailable on this server. Its dependencies are not installed right now, so
+          processing is disabled to avoid failures. Please try again later or use a related tool.
+        </p>
+      )}
+
       <div className="workspace__body">
         <Dropzone
           accept={meta.accept}
@@ -160,6 +175,7 @@ export function ToolView({ tool, related = [], onBack }: ToolViewProps) {
           files={files}
           onChange={setFiles}
           onError={setError}
+          disabled={unavailable}
         />
 
         {meta.fields.length > 0 && (
@@ -182,7 +198,7 @@ export function ToolView({ tool, related = [], onBack }: ToolViewProps) {
             type="button"
             className="cta"
             style={{ background: meta.accent }}
-            disabled={!enoughFiles || busy || requiredMissing.length > 0}
+            disabled={unavailable || !enoughFiles || busy || requiredMissing.length > 0}
             onClick={submit}
           >
             {busy ? 'Uploading…' : tool.title}
