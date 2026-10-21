@@ -35,7 +35,11 @@ async function callModel(system: string, user: string): Promise<string> {
     });
     if (!response.ok) {
       const detail = await response.text().catch(() => '');
-      throw new AppError('PROCESSING_FAILED', `AI request failed (${response.status}). ${detail.slice(0, 200)}`);
+      // Diagnostic detail is logged server-side only. The API key is sent in a
+      // request header and is never part of this body, so it is safe to log a
+      // truncated snippet here; the user only sees a friendly message.
+      console.error(`[ai] provider request failed: status=${response.status} body=${detail.slice(0, 500)}`);
+      throw new AppError('PROCESSING_FAILED', 'The AI service could not complete the request. Please try again later.');
     }
     const data = (await response.json()) as { choices?: { message?: { content?: string } }[] };
     const content = data.choices?.[0]?.message?.content?.trim();

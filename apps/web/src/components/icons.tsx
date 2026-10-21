@@ -1,16 +1,17 @@
-﻿export function SprocketMark({ size = 28 }: { size?: number }) {
+﻿// Brand mark: a red rounded badge holding a white "page" whose folded corner
+// and punched sprocket-gear hole read as "PDF + sprocket". `fillRule="evenodd"`
+// turns the gear sub-path into a hole so the red badge shows through.
+const PAGE_PATH =
+  'M13 6 H22 L28 12 V32 A2 2 0 0 1 26 34 H13 A2 2 0 0 1 11 32 V8 A2 2 0 0 1 13 6 Z';
+const GEAR_PATH =
+  'M18.92 18.23 L19.24 16.55 L20.76 16.55 L21.08 18.23 L22.32 18.74 L23.74 17.78 L24.82 18.86 L23.86 20.28 L24.37 21.52 L26.05 21.84 L26.05 23.36 L24.37 23.68 L23.86 24.92 L24.82 26.34 L23.74 27.42 L22.32 26.46 L21.08 26.97 L20.76 28.65 L19.24 28.65 L18.92 26.97 L17.68 26.46 L16.26 27.42 L15.18 26.34 L16.14 24.92 L15.63 23.68 L13.95 23.36 L13.95 21.84 L15.63 21.52 L16.14 20.28 L15.18 18.86 L16.26 17.78 L17.68 18.74 Z';
+
+export function SprocketMark({ size = 30 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-      <circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" strokeWidth="3" />
-      <circle cx="16" cy="16" r="4" fill="currentColor" />
-      {Array.from({ length: 8 }).map((_, index) => {
-        const angle = (index * Math.PI) / 4;
-        const x1 = 16 + Math.cos(angle) * 13;
-        const y1 = 16 + Math.sin(angle) * 13;
-        const x2 = 16 + Math.cos(angle) * 17;
-        const y2 = 16 + Math.sin(angle) * 17;
-        return <line key={index} x1={x1} y1={y1} x2={x2} y2={y2} stroke="currentColor" strokeWidth="3" strokeLinecap="round" />;
-      })}
+    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
+      <rect width="40" height="40" rx="11" fill="#e5322d" />
+      <path d={`${PAGE_PATH} ${GEAR_PATH}`} fillRule="evenodd" fill="#ffffff" />
+      <path d="M22 6 L28 12 L22 12 Z" fill="#f4b8b4" />
     </svg>
   );
 }

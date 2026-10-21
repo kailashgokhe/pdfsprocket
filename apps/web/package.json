@@ -5,13 +5,19 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "npm run build:client && npm run build:ssr && npm run prerender && npm run check:prerender",
+    "build:client": "tsc --noEmit && vite build",
+    "build:ssr": "vite build --ssr src/entry-server.tsx --outDir dist-ssr",
+    "prerender": "node scripts/prerender.mjs",
+    "check:prerender": "node scripts/check-prerender.mjs",
+    "test:prerender": "node scripts/check-prerender.mjs",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview --port 4173"
   },
   "dependencies": {
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "react-router-dom": "^6.28.0"
   },
   "devDependencies": {
     "@types/react": "^19.1.6",

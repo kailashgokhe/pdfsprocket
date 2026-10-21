@@ -423,3 +423,31 @@ apps/web/
 - Remote not configured yet (no GitHub push performed).
 
 
+
+### Phase 1b - SEO, image tools, legal, AdSense (DONE)
+
+- Added 6 sharp-based image tools in `apps/api/src/tools/imageTools.ts`: jpg-to-png, png-to-jpg, image-compressor, image-resizer, passport-photo-maker, signature-resizer. Registry now exposes 35 tools.
+- Web UI metadata (accept image/jpeg,image/png + option fields) added to `apps/web/src/tools.ts` for all 6 image tools.
+- Added SPA client routes for /about, /contact, /privacy, /terms, /disclaimer; removed the local useParams shim; use react-router's useParams.
+- Per-route SEO via `apps/web/src/seo.ts` + `SeoRoute.tsx`: dynamic title, meta description, robots, canonical, Open Graph, Twitter, and JSON-LD (WebSite / SoftwareApplication / WebPage). No fake ratings.
+- Per-tool original content in `apps/web/src/toolContent.ts` (intro, how-to steps, FAQs) + related tools.
+- Server: `/robots.txt`, `/sitemap.xml` (41 URLs incl. legal pages) and env-gated `/ads.txt`. Origin from `PDFSPROCKET_SITE_ORIGIN`.
+- SPA fallback in `apps/api/src/index.ts` notFoundHandler: known page routes 200 index.html, unknown routes 404 index.html, asset/API 404 JSON.
+- AdSense: env `VITE_ADSENSE_PUBLISHER_ID` (validated ca-pub-XXXX), Auto Ads + manual `AdSlot`, gated on cookie consent. `/ads.txt` served only when `PDFSPROCKET_ADSENSE_PUBLISHER_ID` is a real pub- ID. Optional GA4 via `VITE_GA_MEASUREMENT_ID` (consent-gated).
+- Verified E2E over HTTP: all 6 image tools produce valid outputs (JPG magic FFD8, PNG magic 89504E47); robots/sitemap/ads.txt; SPA routes; 38/38 api tests, 11/11 core tests; web build green.
+
+
+### Phase 1c - Static prerendering for SEO (DONE)
+
+- Approach: build-time static prerendering with the libraries already installed (`react-dom/server` renderToString + `react-router-dom/server` StaticRouter). No framework migration, no vite-plugin-ssr, no new runtime deps.
+- New `apps/web/src/entry-server.tsx` exports `render`, `headFor`, `routes`, `isPublic`, `origin`, `siteName` (all driven by `siteMeta.ts`).
+- New `apps/web/src/siteMeta.ts` is the single source of truth for public routes, canonical URLs, per-page SEO, and JSON-LD (shared by the client `SeoRoute` and the prerenderer).
+- New `apps/web/src/siteOrigin.ts`: production origin from `PDFSPROCKET_SITE_ORIGIN` (baked in via Vite `define __SITE_ORIGIN__`, default `https://pdfsprocket.com`); rejects localhost/127.0.0.1/0.0.0.0/::1 with a safe fallback.
+- New `apps/web/scripts/prerender.mjs`: writes flat `<route>.html` files for the 41 public routes, plus `dist/index.html` (home) and `dist/404.html`. Reuses the built client `index.html` for hashed asset tags, injects per-page title/description/robots/canonical/OG/Twitter/JSON-LD, and embeds the tool list in `<script id="pdfsprocket-tools" type="application/json">`.
+- New `apps/web/scripts/check-prerender.mjs`: fails the build unless every page has the right title/canonical/meta/robots/JSON-LD, a non-empty rendered body with an `<h1>`, unique body content, embedded tools JSON, no localhost origin, and no leaked AI env names. Also validates `404.html` is noindex.
+- Hydration: `apps/web/src/main.tsx` uses `hydrateRoot` when `#root` has content (and seeds `App` via the `initialTools` prop), otherwise `createRoot`. Consent/AdSense widgets are gated on a mount effect; footer year has `suppressHydrationWarning`.
+- Client: tool pages now render their title as `<h1>` (was `<h2>`); no-JS visitors get a `<noscript>` message.
+- Server: `apps/api/src/index.ts` notFoundHandler serves the matching prerendered `<route>.html` (200) for known routes, `404.html` (404) for unknown paths, and JSON 404 for `/api/*` and files. Path traversal is stripped and confined to `WEB_DIST`.
+- Build wiring: web `build` = `tsc --noEmit` + `vite build` + `vite build --ssr` + `prerender` + `check:prerender`; `vite preview` serves the prerendered `.html` files via middleware.
+- Verified: root build green (41 pages, 658 assertions, 0 failures); 49/49 tests (core 11 + api 38); HTTP smoke: `/`, `/merge-pdf`, `/compress-pdf`, `/jpg-to-png`, `/about` all 200 text/html with correct canonical and no localhost; unknown route 404 HTML; `/api/*` JSON 404; sitemap.xml 41 `<loc>` and valid XML; `/ads.txt` 404 when unset. Tool E2E over the job API: merge-pdf -> %PDF, png-to-jpg -> FFD8, image-compressor -> 89504E47.
+

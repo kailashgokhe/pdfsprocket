@@ -55,7 +55,7 @@ test('tool list exposes registered tools', async () => {
   const res = await app.inject({ method: 'GET', url: '/api/tools' });
   const { tools } = res.json<{ tools: { id: string }[] }>();
   const ids = tools.map((t) => t.id);
-  for (const expected of ['merge-pdf', 'split-pdf', 'rotate-pdf', 'remove-pages', 'extract-pages', 'organize-pdf', 'page-numbers', 'watermark-pdf', 'crop-pdf', 'jpg-to-pdf', 'png-to-pdf', 'flatten-pdf']) {
+  for (const expected of ['merge-pdf', 'split-pdf', 'rotate-pdf', 'remove-pages', 'extract-pages', 'organize-pdf', 'page-numbers', 'watermark-pdf', 'crop-pdf', 'jpg-to-pdf', 'png-to-pdf', 'flatten-pdf', 'jpg-to-png', 'png-to-jpg', 'image-compressor', 'image-resizer', 'passport-photo-maker', 'signature-resizer']) {
     assert.ok(ids.includes(expected), `missing tool ${expected}`);
   }
 });
@@ -122,3 +122,4 @@ test('split workflow returns multiple downloadable files', async () => {
   assert.equal(second.statusCode, 200);
   assert.equal((await PDFDocument.load(second.rawPayload)).getPageCount(), 2);
 });
+

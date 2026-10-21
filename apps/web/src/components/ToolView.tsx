@@ -1,11 +1,15 @@
-﻿import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { createJob, downloadUrl, fetchJob, type JobSnapshot, type ToolSummary } from '../api.ts';
 import { defaultValues, metaFor, missingRequired, visibleFields, type OptionField } from '../tools.ts';
+import { contentFor } from '../toolContent.ts';
+import { AdSlot } from './Ads.tsx';
 import { Dropzone } from './Dropzone.tsx';
 import { ToolIcon } from './icons.tsx';
 
 interface ToolViewProps {
   tool: ToolSummary;
+  related?: ToolSummary[];
   onBack(): void;
 }
 function Field({
@@ -82,8 +86,9 @@ function Field({
   );
 }
 
-export function ToolView({ tool, onBack }: ToolViewProps) {
+export function ToolView({ tool, related = [], onBack }: ToolViewProps) {
   const meta = useMemo(() => metaFor(tool), [tool]);
+  const content = useMemo(() => contentFor(tool.id, tool.title, tool.summary), [tool]);
   const [files, setFiles] = useState<File[]>([]);
   const [values, setValues] = useState<Record<string, string>>(() => defaultValues(meta));
   const [job, setJob] = useState<JobSnapshot | null>(null);
@@ -130,9 +135,10 @@ export function ToolView({ tool, onBack }: ToolViewProps) {
   }
 
   return (
+    <>
     <section className="workspace">
       <button type="button" className="back" onClick={onBack}>
-        â† All tools
+        ← All tools
       </button>
 
       <header className="workspace__head" style={{ borderColor: meta.accent }}>
@@ -140,7 +146,7 @@ export function ToolView({ tool, onBack }: ToolViewProps) {
           <ToolIcon id={tool.id} size={26} />
         </span>
         <div>
-          <h2>{tool.title}</h2>
+          <h1>{tool.title}</h1>
           <p>{tool.summary}</p>
         </div>
       </header>
@@ -179,7 +185,7 @@ export function ToolView({ tool, onBack }: ToolViewProps) {
             disabled={!enoughFiles || busy || requiredMissing.length > 0}
             onClick={submit}
           >
-            {busy ? 'Uploadingâ€¦' : tool.title}
+            {busy ? 'Uploading…' : tool.title}
           </button>
         )}
 
@@ -198,7 +204,7 @@ export function ToolView({ tool, onBack }: ToolViewProps) {
           <div className="result">
             {job.state !== 'done' && job.state !== 'failed' && (
               <p className="result__status">
-                <span className="spinner" /> {job.state === 'queued' ? 'Waiting in queueâ€¦' : 'Processingâ€¦'}
+                <span className="spinner" /> {job.state === 'queued' ? 'Waiting in queue…' : 'Processing…'}
               </p>
             )}
 
@@ -208,7 +214,7 @@ export function ToolView({ tool, onBack }: ToolViewProps) {
 
             {job.state === 'done' && job.result && (
               <>
-                <p className="result__status">âœ“ Done â€” {job.result.files.length} file(s) ready</p>
+                <p className="result__status">✓ Done — {job.result.files.length} file(s) ready</p>
                 {job.result.warnings?.map((warning) => (
                   <p key={warning} className="alert alert--warn">{warning}</p>
                 ))}
@@ -241,5 +247,43 @@ export function ToolView({ tool, onBack }: ToolViewProps) {
         )}
       </div>
     </section>
+
+    <section className="tool-content">
+      <h2>About the {tool.title} tool</h2>
+      <p>{content.intro}</p>
+      <h3>How to use {tool.title}</h3>
+      <ol>
+        {content.steps.map((step) => (
+          <li key={step}>{step}</li>
+        ))}
+      </ol>
+      {content.faqs.length > 0 && (
+        <>
+          <h3>Frequently asked questions</h3>
+          <dl className="faq">
+            {content.faqs.map((item) => (
+              <div key={item.q}>
+                <dt>{item.q}</dt>
+                <dd>{item.a}</dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      )}
+      <AdSlot />
+      {related.length > 0 && (
+        <>
+          <h3>Related tools</h3>
+          <ul className="related">
+            {related.map((item) => (
+              <li key={item.id}>
+                <Link to={'/' + item.id}>{item.title}</Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
+    </>
   );
 }

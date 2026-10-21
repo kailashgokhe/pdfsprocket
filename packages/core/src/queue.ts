@@ -1,7 +1,7 @@
 import { AppError, isAppError } from './errors.js';
 import type { ToolRegistry } from './registry.js';
 import type { JobSnapshot, ToolContext, UploadedFile } from './types.js';
-import { createWorkspace, newJobId } from './workspace.js';
+import { createWorkspace, newJobId, DEFAULT_TTL_MS } from './workspace.js';
 
 export interface EnqueueOptions {
   readonly toolId: string;
@@ -35,11 +35,53 @@ export class JobQueue {
   readonly #pending: string[] = [];
   readonly #registry: ToolRegistry;
   readonly #concurrency: number;
+  readonly #ttlMs: number;
+  #sweeper?: NodeJS.Timeout;
   #active = 0;
 
-  constructor(registry: ToolRegistry, options?: { concurrency?: number }) {
+  constructor(registry: ToolRegistry, options?: { concurrency?: number; ttlMs?: number }) {
     this.#registry = registry;
     this.#concurrency = Math.max(1, options?.concurrency ?? 4);
+    // Finished job records are kept in memory for the same window as their
+    // result files on disk (2 hours by default), so a late poll/download still
+    // resolves. After that they are evicted to bound memory on long-lived
+    // processes. Active (queued/processing) jobs are never swept.
+    this.#ttlMs = Math.max(0, options?.ttlMs ?? DEFAULT_TTL_MS);
+    const intervalMs = Math.max(60_000, Math.min(this.#ttlMs || DEFAULT_TTL_MS, 15 * 60 * 1000));
+    this.#sweeper = setInterval(() => this.sweep(), intervalMs);
+    this.#sweeper.unref?.();
+  }
+
+  /**
+   * Removes terminal (done/failed) jobs older than the TTL. Returns how many
+   * records were removed. Active jobs and in-flight pending jobs are kept.
+   * Exposed so tests (and callers) can sweep deterministically.
+   */
+  sweep(now = Date.now()): number {
+    let removed = 0;
+    for (const [jobId, job] of this.#jobs) {
+      const terminal = job.state === 'done' || job.state === 'failed';
+      if (!terminal) continue;
+      const finishedAt = job.finishedAt ?? job.createdAt;
+      if (now - finishedAt > this.#ttlMs) {
+        this.#jobs.delete(jobId);
+        removed += 1;
+      }
+    }
+    return removed;
+  }
+
+  /** Number of job records currently held in memory (for monitoring/tests). */
+  size(): number {
+    return this.#jobs.size;
+  }
+
+  /** Stops the background sweeper. Safe to call more than once. */
+  close(): void {
+    if (this.#sweeper) {
+      clearInterval(this.#sweeper);
+      this.#sweeper = undefined;
+    }
   }
 
   subscribe(listener: JobListener): () => void {

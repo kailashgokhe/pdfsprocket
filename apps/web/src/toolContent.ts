@@ -1,0 +1,305 @@
+export interface ToolContent {
+  intro: string;
+  steps: string[];
+  faqs: { q: string; a: string }[];
+  related: string[];
+}
+
+const CONTENT: Record<string, Omit<ToolContent, 'related'>> = {
+  'merge-pdf': {
+    intro: 'Merge PDF combines several documents into one continuous file, preserving the original page order and quality. It is ideal for assembling reports, scanned chapters or a set of invoices into a single attachment.',
+    steps: ['Add two or more PDF files.', 'Drag the list to set the order you want.', 'Press Merge and download the combined PDF.'],
+    faqs: [
+      { q: 'Is there a limit on how many files I can merge?', a: 'You can merge up to the per-job file limit shown on the tool. Larger sets can be processed in batches.' },
+      { q: 'Will bookmarks and links survive?', a: 'Page content is preserved. Document-level bookmarks may be simplified in the merged output.' },
+    ],
+  },
+  'split-pdf': {
+    intro: 'Split PDF separates a document into smaller files, either at chosen page ranges or automatically every few pages. It is the fastest way to break a big scan into chapters or individual documents.',
+    steps: ['Add the PDF you want to split.', 'Choose page ranges or split every N pages.', 'Download the resulting files.'],
+    faqs: [
+      { q: 'How do I write page ranges?', a: 'Use commas and hyphens, for example 1-3,5,8-. An open range such as 8- means page 8 to the end.' },
+      { q: 'Does splitting reduce quality?', a: 'No. Pages are copied into new files, so the original quality is retained.' },
+    ],
+  },
+  'rotate-pdf': {
+    intro: 'Rotate PDF turns pages to the correct orientation in 90-degree steps. Use it to fix sideways scans or photos without re-exporting each page by hand.',
+    steps: ['Upload your PDF.', 'Pick the rotation angle and which pages to rotate.', 'Download the corrected PDF.'],
+    faqs: [
+      { q: 'Can I rotate only some pages?', a: 'Yes. Leave the page field blank to rotate everything, or list specific pages.' },
+      { q: 'Is rotation permanent?', a: 'The rotation is written into the output file, so every viewer shows the new orientation.' },
+    ],
+  },
+  'remove-pages': {
+    intro: 'Remove Pages deletes unwanted pages and keeps the remainder in a single PDF. It is useful for stripping blank scans, cover sheets or outdated sections.',
+    steps: ['Add your PDF.', 'Enter the pages to delete.', 'Download the trimmed document.'],
+    faqs: [
+      { q: 'Can I restore a page later?', a: 'Keep the original file. The output is a new document without the removed pages.' },
+      { q: 'What happens to page numbering?', a: 'Remaining pages close up in order, so the document is continuous.' },
+    ],
+  },
+  'extract-pages': {
+    intro: 'Extract Pages copies selected pages into a brand-new PDF while leaving the original untouched. It is the cleanest way to pull a single chapter or form out of a larger file.',
+    steps: ['Upload the source PDF.', 'Enter the pages you want to keep.', 'Download the extracted document.'],
+    faqs: [
+      { q: 'How is this different from Split?', a: 'Extract produces a single new file from chosen pages, while Split can produce many files.' },
+      { q: 'Is the original modified?', a: 'No. The original stays exactly as uploaded.' },
+    ],
+  },
+  'organize-pdf': {
+    intro: 'Organize PDF lets you reorder pages into any sequence. Rearrange a mixed scan, move a signature page to the end, or sort pages the way your reader expects.',
+    steps: ['Add your PDF.', 'Enter the new page order.', 'Download the reordered PDF.'],
+    faqs: [
+      { q: 'Can I duplicate or drop pages?', a: 'Provide the order you want. Pages you leave out are omitted from the output.' },
+      { q: 'Does the content change?', a: 'Only the order changes; page content is untouched.' },
+    ],
+  },
+  'page-numbers': {
+    intro: 'Add Page Numbers stamps sequential numbers onto every page with your chosen position and starting value. Perfect for contracts and long reports that need reliable references.',
+    steps: ['Upload your PDF.', 'Choose position, format and start number.', 'Download the numbered PDF.'],
+    faqs: [
+      { q: 'Can numbering start at a value other than 1?', a: 'Yes. Set the start number to begin wherever you need.' },
+      { q: 'Will it cover existing content?', a: 'You can position numbers so they sit in a margin and avoid important content.' },
+    ],
+  },
+  'watermark-pdf': {
+    intro: 'Watermark PDF overlays text such as "Confidential" or "Draft" across your pages with adjustable opacity and layout. It discourages unauthorised sharing and marks document status.',
+    steps: ['Upload the PDF.', 'Type the watermark text and pick opacity and layout.', 'Download the watermarked file.'],
+    faqs: [
+      { q: 'Can I use a diagonal watermark?', a: 'Yes. Centred and tiled layouts are supported, including rotation.' },
+      { q: 'Is the watermark editable after download?', a: 'It is drawn into the pages, so it cannot be removed with ordinary text edits.' },
+    ],
+  },
+  'crop-pdf': {
+    intro: 'Crop PDF trims margins from every page by a percentage of each edge. Use it to remove extra whitespace or scanner borders so pages look consistent.',
+    steps: ['Upload your PDF.', 'Set the margin to trim on each edge.', 'Download the cropped PDF.'],
+    faqs: [
+      { q: 'Does cropping delete hidden content?', a: 'Cropping changes the visible page box. For secure removal of content, use Redact PDF.' },
+      { q: 'Can I undo a crop?', a: 'Keep the original file; cropping produces a new document.' },
+    ],
+  },
+  'jpg-to-pdf': {
+    intro: 'Convert JPG to PDF turns one or more photos into a single tidy PDF. Great for sending receipts, IDs or photographed documents in a format everyone can open.',
+    steps: ['Add one or more JPG images.', 'Arrange the order.', 'Download the combined PDF.'],
+    faqs: [
+      { q: 'Can I mix JPG and PNG?', a: 'Use PNG to PDF for PNG files, or convert them first with PNG to JPG.' },
+      { q: 'Will image quality drop?', a: 'Images are embedded at their original resolution.' },
+    ],
+  },
+  'png-to-pdf': {
+    intro: 'Convert PNG to PDF packs screenshots and graphics into a single PDF document. Useful when you need a portable, printable file from image assets.',
+    steps: ['Add your PNG images.', 'Reorder if needed.', 'Download the PDF.'],
+    faqs: [
+      { q: 'Are transparent areas handled?', a: 'Transparency is composited onto the page background so nothing disappears.' },
+      { q: 'Can I combine with JPGs?', a: 'Convert everything to one format first, then build a single PDF.' },
+    ],
+  },
+  'flatten-pdf': {
+    intro: 'Flatten PDF bakes interactive form fields and annotations into the page so the document renders identically everywhere and cannot be edited by accident.',
+    steps: ['Upload the PDF with forms or annotations.', 'Run the tool.', 'Download the flattened PDF.'],
+    faqs: [
+      { q: 'Can fields be filled after flattening?', a: 'No. Flattening is best applied once a form is final.' },
+      { q: 'Do signatures remain visible?', a: 'Yes, they become part of the page content.' },
+    ],
+  },
+  'compress-pdf': {
+    intro: 'Compress PDF shrinks files for email and the web while keeping them readable. It reduces embedded image weight and redundant data so uploads stay under size limits.',
+    steps: ['Upload a PDF.', 'Choose the compression level.', 'Download the smaller PDF.'],
+    faqs: [
+      { q: 'How much smaller will it get?', a: 'Results depend on the original; image-heavy files usually shrink the most.' },
+      { q: 'Will text stay sharp?', a: 'Text is preserved; compression mainly targets images and metadata.' },
+    ],
+  },
+  'repair-pdf': {
+    intro: 'Repair PDF rebuilds a damaged or corrupt file and recovers as much content as possible. Use it when a PDF refuses to open or throws errors in your reader.',
+    steps: ['Upload the damaged PDF.', 'Run the repair.', 'Download the recovered document.'],
+    faqs: [
+      { q: 'Can every file be repaired?', a: 'Most structural damage is recoverable, but severely truncated files may lose some pages.' },
+      { q: 'Does it change the content?', a: 'No. It repairs structure only.' },
+    ],
+  },
+  'protect-pdf': {
+    intro: 'Protect PDF adds AES-256 password encryption and lets you control printing, copying and editing. Share sensitive documents knowing only intended readers can open them.',
+    steps: ['Upload your PDF.', 'Set a password and permissions.', 'Download the protected PDF.'],
+    faqs: [
+      { q: 'What encryption is used?', a: 'Strong AES-256 encryption.' },
+      { q: 'Can I remove the password later?', a: 'Yes, with Unlock PDF if you know the password.' },
+    ],
+  },
+  'unlock-pdf': {
+    intro: 'Unlock PDF removes password protection from a document you own so you can edit or print it freely. Use it only on files you have the right to modify.',
+    steps: ['Upload the protected PDF.', 'Enter the current password.', 'Download the unlocked PDF.'],
+    faqs: [
+      { q: 'Do I need the password?', a: 'Yes. This tool removes protection; it does not crack passwords.' },
+      { q: 'Is it legal to unlock any PDF?', a: 'Only unlock documents you own or are authorised to modify.' },
+    ],
+  },
+  'pdf-to-jpg': {
+    intro: 'PDF to JPG exports each page as a high-quality image. Handy for thumbnails, slide previews or sharing a page on a platform that does not accept PDFs.',
+    steps: ['Upload a PDF.', 'Set the image quality.', 'Download the JPG images.'],
+    faqs: [
+      { q: 'Do I get one image per page?', a: 'Yes, each page becomes its own JPG.' },
+      { q: 'Can I control resolution?', a: 'Quality settings let you balance sharpness and file size.' },
+    ],
+  },
+  'pdf-to-pdfa': {
+    intro: 'PDF to PDF/A converts a document into the ISO archival profile for long-term preservation. Archives, libraries and regulators often require PDF/A.',
+    steps: ['Upload your PDF.', 'Run the conversion.', 'Download the PDF/A file.'],
+    faqs: [
+      { q: 'What is PDF/A?', a: 'A restricted PDF profile designed to render identically for decades.' },
+      { q: 'Will fonts be embedded?', a: 'The conversion embeds fonts and flattens non-archival features where possible.' },
+    ],
+  },
+  'word-to-pdf': {
+    intro: 'Word to PDF converts .doc and .docx files into clean, shareable PDFs that preserve your layout. Ideal for finalising documents before sending.',
+    steps: ['Upload a Word document.', 'Start the conversion.', 'Download the PDF.'],
+    faqs: [
+      { q: 'Are complex layouts preserved?', a: 'Standard formatting is preserved; unusual fonts may substitute if not embedded.' },
+      { q: 'Does this tool need extra software?', a: 'It relies on an office converter on the server and reports clearly if that is unavailable.' },
+    ],
+  },
+  'excel-to-pdf': {
+    intro: 'Excel to PDF converts spreadsheets into PDF tables and reports. Share figures in a fixed layout that will not reflow on another machine.',
+    steps: ['Upload an .xls or .xlsx file.', 'Run the conversion.', 'Download the PDF.'],
+    faqs: [
+      { q: 'Are formulas recalculated?', a: 'Values are rendered as stored in the workbook.' },
+      { q: 'What about large sheets?', a: 'Wide sheets may split across pages depending on content.' },
+    ],
+  },
+  'powerpoint-to-pdf': {
+    intro: 'PowerPoint to PDF converts presentations into slide-formatted PDFs. Perfect for handouts where you want every slide on its own page.',
+    steps: ['Upload a .ppt or .pptx file.', 'Start the conversion.', 'Download the PDF slides.'],
+    faqs: [
+      { q: 'Will animations be included?', a: 'PDF is static, so slides appear in their final state.' },
+      { q: 'Are speaker notes included?', a: 'Notes may be omitted depending on the converter; slides are always included.' },
+    ],
+  },
+  'ocr-pdf': {
+    intro: 'OCR PDF adds a searchable text layer to scanned documents so you can select, copy and search them like any digital file.',
+    steps: ['Upload a scanned PDF.', 'Choose the document language.', 'Download the searchable PDF.'],
+    faqs: [
+      { q: 'Does OCR change the appearance?', a: 'No. The text layer sits invisibly behind the scan.' },
+      { q: 'What languages are supported?', a: 'Common languages are available; accuracy is best on clear scans.' },
+    ],
+  },
+  'html-to-pdf': {
+    intro: 'HTML to PDF renders a web page or HTML snippet into a polished PDF document. Useful for archiving pages or turning markup into a printable report.',
+    steps: ['Paste HTML or provide a file.', 'Run the render.', 'Download the PDF.'],
+    faqs: [
+      { q: 'Are external resources loaded?', a: 'Depending on configuration, styles and images may be fetched to render faithfully.' },
+      { q: 'Can I set page size?', a: 'Common page size options are supported.' },
+    ],
+  },
+  'redact-pdf': {
+    intro: 'Redact PDF permanently removes sensitive content. Selected regions are flattened so the underlying text cannot be recovered, unlike a simple black box.',
+    steps: ['Upload your PDF.', 'Mark the content to redact.', 'Download the redacted file.'],
+    faqs: [
+      { q: 'Is redaction reversible?', a: 'No. The content is removed, not just covered.' },
+      { q: 'Do I need the text layer?', a: 'Redaction works on both scanned and digital PDFs.' },
+    ],
+  },
+  'sign-pdf': {
+    intro: 'Sign PDF adds a typed signature and optional date to a document you own. It is a quick way to finalise agreements without printing.',
+    steps: ['Upload your PDF.', 'Type your signature and date.', 'Download the signed PDF.'],
+    faqs: [
+      { q: 'Is this a legal electronic signature?', a: 'A typed signature suits many everyday uses; check your local requirements for regulated documents.' },
+      { q: 'Can I place the signature precisely?', a: 'Position options let you place it on the page.' },
+    ],
+  },
+  'ai-summarizer': {
+    intro: 'AI PDF Summarizer condenses a document into a short, readable summary exported as a PDF. Great for getting the gist of long reports quickly.',
+    steps: ['Upload a text-based PDF.', 'Run the summariser.', 'Download the summary PDF.'],
+    faqs: [
+      { q: 'Does it work on scans?', a: 'It needs extractable text. Run OCR PDF first for scanned documents.' },
+      { q: 'Is my document sent to a third party?', a: 'AI features use a configured provider. See the Privacy Policy for details.' },
+    ],
+  },
+  'translate-pdf': {
+    intro: 'Translate PDF converts a document\u2019s text into another language and exports a clean translated PDF. Bridges language gaps for reports and manuals.',
+    steps: ['Upload a text-based PDF.', 'Pick the target language.', 'Download the translated PDF.'],
+    faqs: [
+      { q: 'Does it keep the layout?', a: 'It focuses on clean, readable text rather than exact original layout.' },
+      { q: 'Which languages are available?', a: 'English, Hindi, Spanish, Portuguese, French, German and Arabic are supported.' },
+    ],
+  },
+  'pdf-to-markdown': {
+    intro: 'PDF to Markdown extracts text into a clean Markdown file for notes, wikis and documentation pipelines. Perfect for turning PDFs into editable content.',
+    steps: ['Upload a text-based PDF.', 'Run the extraction.', 'Download the Markdown file.'],
+    faqs: [
+      { q: 'Are tables and headings kept?', a: 'Basic structure is inferred from the text; complex layouts may need light editing.' },
+      { q: 'Does it handle scans?', a: 'It needs a text layer; use OCR PDF first for scanned files.' },
+    ],
+  },
+  'compare-pdf': {
+    intro: 'Compare PDF finds the textual differences between two versions and produces a change report. Ideal for reviewing edits in contracts or specifications.',
+    steps: ['Upload the two PDFs to compare.', 'Run the comparison.', 'Download the change report.'],
+    faqs: [
+      { q: 'What kind of differences are detected?', a: 'Textual changes such as added or removed content are reported.' },
+      { q: 'Does it compare images?', a: 'Comparison is text-based; visual-only changes may not appear.' },
+    ],
+  },
+  'jpg-to-png': {
+    intro: 'Convert JPG to PNG changes photos into the lossless PNG format. Useful when you need transparency support or want to avoid further JPEG artefacts.',
+    steps: ['Add one or more JPG images.', 'Run the conversion.', 'Download the PNG files.'],
+    faqs: [
+      { q: 'Will PNG files be larger?', a: 'Often yes, because PNG is lossless. That is the trade-off for quality.' },
+      { q: 'Is transparency added automatically?', a: 'Transparency is preserved if the source has it; JPG files do not.' },
+    ],
+  },
+  'png-to-jpg': {
+    intro: 'Convert PNG to JPG produces smaller files for the web and email. A good choice when transparency is not needed and file size matters.',
+    steps: ['Add one or more PNG images.', 'Choose the quality.', 'Download the JPG files.'],
+    faqs: [
+      { q: 'What happens to transparency?', a: 'Transparent areas are filled, since JPG does not support transparency.' },
+      { q: 'Can I control the file size?', a: 'Yes, the quality setting trades size against detail.' },
+    ],
+  },
+  'image-compressor': {
+    intro: 'Image Compressor reduces the weight of JPG and PNG files while keeping them visually sharp. Speed up web pages and fit photos into upload limits.',
+    steps: ['Add your images.', 'Set the quality level.', 'Download the compressed images.'],
+    faqs: [
+      { q: 'How much smaller will they be?', a: 'Photos typically shrink significantly; the exact amount depends on the source.' },
+      { q: 'Is the quality loss visible?', a: 'At moderate settings, most people cannot tell the difference.' },
+    ],
+  },
+  'image-resizer': {
+    intro: 'Image Resizer changes JPG and PNG dimensions to an exact size or a fitting rule. Prepare images for profiles, thumbnails or print without distortion.',
+    steps: ['Add your images.', 'Enter width and height and choose a fit mode.', 'Download the resized images.'],
+    faqs: [
+      { q: 'How do I avoid stretching?', a: 'Use the Inside or Contain fit mode to keep the aspect ratio.' },
+      { q: 'Can I enlarge images?', a: 'Yes, uncheck "Never enlarge" if you need to upscale.' },
+    ],
+  },
+  'passport-photo-maker': {
+    intro: 'Passport Photo Maker crops and sizes a photo to standard passport and visa dimensions, ready for printing or online submission.',
+    steps: ['Upload a portrait photo.', 'Choose the photo size or set custom dimensions.', 'Download the passport photo.'],
+    faqs: [
+      { q: 'Which sizes are supported?', a: '35 x 45 mm, 1 x 1 in, 4 x 6 in and custom sizes are available.' },
+      { q: 'Can I use any photo?', a: 'Use a clear, front-facing photo with even lighting for best results.' },
+    ],
+  },
+  'signature-resizer': {
+    intro: 'Signature Resizer crops and sizes a scanned signature to the dimensions forms usually require, in PNG or JPG.',
+    steps: ['Upload a signature image.', 'Set the maximum width and height.', 'Download the resized signature.'],
+    faqs: [
+      { q: 'Should I use PNG or JPG?', a: 'Choose PNG when you want a transparent background.' },
+      { q: 'Will it distort my signature?', a: 'The tool fits within your limits while preserving the aspect ratio.' },
+    ],
+  },
+};
+
+const FALLBACK_STEPS = (title: string): string[] => [
+  `Upload your file to the ${title} tool.`,
+  'Adjust the available options.',
+  'Download the result.',
+];
+
+export function contentFor(id: string, title: string, summary: string): ToolContent {
+  const entry = CONTENT[id];
+  const base = entry ?? {
+    intro: summary,
+    steps: FALLBACK_STEPS(title),
+    faqs: [] as { q: string; a: string }[],
+  };
+  return { ...base, related: [] };
+}

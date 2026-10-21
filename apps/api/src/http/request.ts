@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { AppError, statusFor, isAppError, type UploadedFile } from '@pdfsprocket/core';
+import { AppError, statusFor, type UploadedFile } from '@pdfsprocket/core';
 
 const MAX_FILE_BYTES = 100 * 1024 * 1024;
 const MAX_TOTAL_BYTES = 400 * 1024 * 1024;
@@ -22,11 +22,6 @@ export function parseOptions(raw: string | undefined): Record<string, unknown> {
   } catch (cause) {
     throw new AppError('BAD_REQUEST', 'The "options" field must be a JSON object.', { cause });
   }
-}
-
-export function toAppError(cause: unknown): AppError {
-  if (isAppError(cause)) return cause;
-  return new AppError('PROCESSING_FAILED', cause instanceof Error ? cause.message : 'Unexpected failure.', { cause });
 }
 
 export { statusFor };

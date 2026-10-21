@@ -22,30 +22,13 @@ import { signPdf } from './sign.js';
 import { aiSummarizer, translatePdf } from './ai.js';
 import { pdfToMarkdown } from './pdfToMarkdown.js';
 import { comparePdf } from './compare.js';
+import { imageCompressor, imageResizer, jpgToPng, pngToJpg, passportPhotoMaker, signatureResizer } from './imageTools.js';
 
 export const jpgToPdf = makeImagesToPdfTool('jpg-to-pdf');
 export const pngToPdf = makeImagesToPdfTool('png-to-pdf');
-export const wordToPdf = makeOfficeToPdfTool({
-  id: 'word-to-pdf',
-  title: 'Word to PDF',
-  summary: 'Convert Word documents (.doc, .docx) into clean PDFs.',
-  extension: '.docx',
-  accept: '.doc,.docx',
-});
-export const excelToPdf = makeOfficeToPdfTool({
-  id: 'excel-to-pdf',
-  title: 'Excel to PDF',
-  summary: 'Convert spreadsheets (.xls, .xlsx) into PDF tables.',
-  extension: '.xlsx',
-  accept: '.xls,.xlsx,.csv,.ods',
-});
-export const powerpointToPdf = makeOfficeToPdfTool({
-  id: 'powerpoint-to-pdf',
-  title: 'PowerPoint to PDF',
-  summary: 'Convert presentations (.ppt, .pptx) into PDF slides.',
-  extension: '.pptx',
-  accept: '.ppt,.pptx',
-});
+export const wordToPdf = makeOfficeToPdfTool({ id: 'word-to-pdf', title: 'Word to PDF', summary: 'Convert Word documents (.doc, .docx) into clean PDFs.', extension: '.docx', accept: '.doc,.docx' });
+export const excelToPdf = makeOfficeToPdfTool({ id: 'excel-to-pdf', title: 'Excel to PDF', summary: 'Convert spreadsheets (.xls, .xlsx) into PDF tables.', extension: '.xlsx', accept: '.xls,.xlsx,.csv,.ods' });
+export const powerpointToPdf = makeOfficeToPdfTool({ id: 'powerpoint-to-pdf', title: 'PowerPoint to PDF', summary: 'Convert presentations (.ppt, .pptx) into PDF slides.', extension: '.pptx', accept: '.ppt,.pptx' });
 
 const ALL = [
   mergePdf,
@@ -77,6 +60,12 @@ const ALL = [
   translatePdf,
   pdfToMarkdown,
   comparePdf,
+  jpgToPng,
+  pngToJpg,
+  imageCompressor,
+  imageResizer,
+  passportPhotoMaker,
+  signatureResizer,
 ];
 
 export function buildRegistry(): ToolRegistry {
@@ -110,4 +99,10 @@ export {
   translatePdf,
   pdfToMarkdown,
   comparePdf,
+  jpgToPng,
+  pngToJpg,
+  imageCompressor,
+  imageResizer,
+  passportPhotoMaker,
+  signatureResizer,
 };

@@ -110,6 +110,41 @@ test('workspace is created and swept after TTL', async () => {
   assert.ok(removed >= 1, `expected at least one swept workspace, got ${removed}`);
 });
 
+test('sweep evicts finished jobs after the TTL', async () => {
+  const queue = new JobQueue(new ToolRegistry().register(tool('ok', async () => ({ files: [] }))), { ttlMs: 0 });
+  const jobId = queue.enqueue({ toolId: 'ok', files: [], options: {} });
+  await waitFor(queue, jobId);
+  assert.equal(queue.size(), 1);
+
+  const removed = queue.sweep(Date.now() + 1);
+  assert.equal(removed, 1);
+  assert.equal(queue.size(), 0);
+  assert.throws(() => queue.snapshot(jobId), /Unknown job/);
+  queue.close();
+});
+
+test('sweep never removes active jobs', async () => {
+  let release: () => void = () => undefined;
+  const gate = new Promise<void>((resolve) => { release = resolve; });
+  const queue = new JobQueue(
+    new ToolRegistry().register(tool('block', async () => { await gate; return { files: [] }; })),
+    { ttlMs: 0 },
+  );
+  const jobId = queue.enqueue({ toolId: 'block', files: [], options: {} });
+  while (queue.snapshot(jobId).state !== 'processing') {
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  }
+
+  const removed = queue.sweep(Date.now() + 60_000);
+  assert.equal(removed, 0);
+  assert.equal(queue.size(), 1);
+
+  release();
+  const snapshot = await waitFor(queue, jobId);
+  assert.equal(snapshot.state, 'done');
+  queue.close();
+});
+
 async function waitFor(queue: Queue, jobId: string, timeoutMs = 3000) {
   const settled = () => {
     const state = queue.snapshot(jobId).state;

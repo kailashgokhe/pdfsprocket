@@ -5,7 +5,7 @@ import { AppError } from './errors.js';
 import type { WorkspaceHandle } from './types.js';
 
 const ROOT = resolve(process.env.PDFSPROCKET_WORKSPACE ?? join(process.cwd(), 'runtime', 'jobs'));
-const DEFAULT_TTL_MS = 2 * 60 * 60 * 1000;
+export const DEFAULT_TTL_MS = 2 * 60 * 60 * 1000;
 
 export function workspaceRoot(): string {
   return ROOT;

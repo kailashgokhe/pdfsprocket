@@ -1,13 +1,12 @@
 import Fastify from 'fastify';
 import multipart from '@fastify/multipart';
 import fastifyStatic from '@fastify/static';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   AppError,
   JobQueue,
-  isAppError,
   readResult,
   startWorkspaceSweeper,
   sweepExpiredWorkspaces,
@@ -16,13 +15,27 @@ import {
 import { buildRegistry } from './tools/index.js';
 import { LIMITS, parseOptions } from './http/request.js';
 import { createRateLimiter } from './http/rateLimit.js';
+import { errorHandler } from './http/errors.js';
 
 const PORT = Number(process.env.PORT ?? 8080);
 const HOST = process.env.HOST ?? '0.0.0.0';
+const SITE_ORIGIN = process.env.PDFSPROCKET_SITE_ORIGIN ?? 'https://pdfsprocket.com';
+const ADSENSE_PUBLISHER_ID = (process.env.PDFSPROCKET_ADSENSE_PUBLISHER_ID ?? '').trim();
 
 const here = dirname(fileURLToPath(import.meta.url));
 // apps/api/dist -> apps/web/dist (built production frontend)
 const WEB_DIST = resolve(here, '..', '..', 'web', 'dist');
+const WEB_INDEX = join(WEB_DIST, 'index.html');
+const WEB_404 = join(WEB_DIST, '404.html');
+
+// Resolve a URL path to a prerendered HTML file, staying inside WEB_DIST.
+function resolvePrerendered(path: string): string | null {
+  const cleaned = path.replace(/\\/g, '/').replace(/\.\./g, '').replace(/^\/+/, '');
+  if (cleaned.length === 0) return existsSync(WEB_INDEX) ? WEB_INDEX : null;
+  const candidate = resolve(WEB_DIST, cleaned + '.html');
+  if (!candidate.startsWith(WEB_DIST)) return null;
+  return existsSync(candidate) ? candidate : null;
+}
 
 export async function buildServer() {
   const registry = buildRegistry();
@@ -32,6 +45,16 @@ export async function buildServer() {
     windowMs: Number(process.env.PDFSPROCKET_RATE_WINDOW_MS ?? 60 * 60 * 1000),
   });
 
+  // Deployment / proxy assumptions (do NOT change without updating this note):
+  // `trustProxy` is intentionally left at Fastify's safe default (false). That
+  // means `request.ip` is the address of the direct TCP peer and the
+  // X-Forwarded-For header is ignored. Consequence: the per-IP rate limiter
+  // keys on the immediate peer. If this service is later placed behind a
+  // reverse proxy / load balancer (e.g. nginx, Caddy, a cloud LB), every
+  // request will appear to come from the proxy, so the rate limit would apply
+  // to the proxy as a whole. Enabling `trustProxy` fixes that but also lets
+  // clients spoof X-Forwarded-For unless the proxy is configured to overwrite
+  // it. Until the real deployment topology is known, keep the safe default.
   const app = Fastify({ logger: process.env.NODE_ENV !== 'test', bodyLimit: 1024 * 1024 });
 
   app.register(multipart, {
@@ -47,12 +70,41 @@ export async function buildServer() {
     app.register(fastifyStatic, { root: WEB_DIST, prefix: '/' });
   }
 
-  app.setErrorHandler((error, _request, reply) => {
-    const appError = toAppError(error);
-    reply.status(appError.status).send({ error: { code: appError.code, message: appError.message } });
-  });
+  app.setErrorHandler(errorHandler);
 
   app.get('/health', async () => ({ status: 'ok', uptime: process.uptime() }));
+
+  app.get('/robots.txt', async (_r, rep) => {
+    rep.header('content-type', 'text/plain');
+    return rep.send(['User-agent: *', 'Allow: /', 'Disallow: /api/', 'Sitemap: ' + SITE_ORIGIN + '/sitemap.xml', ''].join('\n'));
+  });
+
+  app.get('/sitemap.xml', async (_r, rep) => {
+    rep.header('content-type', 'application/xml');
+    const paths = ['', 'about', 'contact', 'privacy', 'terms', 'disclaimer', ...registry.list().map((t) => t.descriptor.id)];
+    const urls = paths
+      .map((p) => {
+        // Only include <lastmod> when we have a reliable date: the file's own
+        // mtime, i.e. when this prerendered page was last written by the build.
+        const file = p === '' ? WEB_INDEX : join(WEB_DIST, p + '.html');
+        let lastmod = '';
+        try {
+          const info = statSync(file);
+          if (info.isFile()) lastmod = '<lastmod>' + info.mtime.toISOString().slice(0, 10) + '</lastmod>';
+        } catch {
+          // no reliable date for this path; omit <lastmod>
+        }
+        return '<url><loc>' + SITE_ORIGIN + '/' + p + '</loc>' + lastmod + '</url>';
+      })
+      .join('');
+    return rep.send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls + '</urlset>');
+  });
+
+  app.get('/ads.txt', async (_r, rep) => {
+    rep.header('content-type', 'text/plain');
+    if (!/^pub-\d{10,}$/.test(ADSENSE_PUBLISHER_ID)) return rep.status(404).send('Not found');
+    return rep.send('google.com, ' + ADSENSE_PUBLISHER_ID + ', DIRECT, f08c47fec0942fa0');
+  });
 
   app.get('/api/tools', async () => ({
     tools: registry.list().map(({ descriptor }) => ({
@@ -144,12 +196,42 @@ export async function buildServer() {
       .send(bytes);
   });
 
-  return { app, queue, registry };
-}
+  app.setNotFoundHandler((request, reply) => {
+    const url = request.raw.url ?? '';
+    const rawPath = url.split('?')[0] ?? '/';
+    const path = rawPath.length > 1 ? rawPath.replace(/\/+$/, '') : rawPath;
+    const isApi = path.startsWith('/api/');
+    const hasExtension = /\.[a-z0-9]+$/i.test(path);
+    const isGet = request.method === 'GET';
+    const isHead = request.method === 'HEAD';
 
-function toAppError(cause: unknown): AppError {
-  if (isAppError(cause)) return cause;
-  return new AppError('BAD_REQUEST', cause instanceof Error ? cause.message : 'Request failed.', { cause });
+    if ((isGet || isHead) && !isApi && !hasExtension) {
+      const prerendered = resolvePrerendered(path);
+      const file = prerendered ?? (existsSync(WEB_404) ? WEB_404 : null);
+      if (file) {
+        reply.status(prerendered ? 200 : 404).type('text/html; charset=utf-8');
+        if (isHead) {
+          // No body for HEAD, but keep an accurate content-length header.
+          try {
+            reply.header('content-length', String(statSync(file).size));
+          } catch {
+            /* size unavailable */
+          }
+          return reply.send();
+        }
+        return reply.send(readFileSync(file));
+      }
+    }
+
+    return reply.status(404).send({ error: { code: 'NOT_FOUND', message: `Route ${request.method}:${url} not found` } });
+  });
+
+  // Release the queue's in-memory sweeper timer when the server shuts down.
+  app.addHook('onClose', async () => {
+    queue.close();
+  });
+
+  return { app, queue, registry };
 }
 
 async function main(): Promise<void> {

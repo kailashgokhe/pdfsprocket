@@ -27,6 +27,7 @@ const ACCENT: Record<string, string> = {
 };
 
 const PDF = 'application/pdf';
+const IMAGE = 'image/jpeg,image/png';
 const FILL = 'fill';
 
 const num = (value: string | undefined, fallback: number): number => {
@@ -370,6 +371,66 @@ const metas: ToolMeta[] = [
   meta('compare-pdf', 'security', PDF, 'PDF',
     [],
     () => ({})),
+
+  meta('jpg-to-png', 'convert-from-pdf', IMAGE, 'Image',
+    [filenameField('image')],
+    (v) => withFilename({}, v)),
+
+  meta('png-to-jpg', 'convert-from-pdf', IMAGE, 'Image',
+    [
+      { kind: 'number', name: 'quality', label: 'JPG quality', default: 85, min: 10, max: 95 },
+      filenameField('image'),
+    ],
+    (v) => withFilename({ quality: num(v.quality, 85) }, v)),
+
+  meta('image-compressor', 'optimize', IMAGE, 'Image',
+    [
+      { kind: 'number', name: 'quality', label: 'Quality', default: 80, min: 10, max: 95, help: 'Lower means smaller files.' },
+      filenameField('image'),
+    ],
+    (v) => withFilename({ quality: num(v.quality, 80) }, v)),
+
+  meta('image-resizer', 'edit', IMAGE, 'Image',
+    [
+      { kind: 'number', name: 'width', label: 'Width (px)', default: 800, min: 1, max: 10000 },
+      { kind: 'number', name: 'height', label: 'Height (px)', default: 800, min: 1, max: 10000 },
+      { kind: 'select', name: 'fit', label: 'Fit', default: 'inside', options: [
+        { value: 'inside', label: 'Inside (keep aspect)' },
+        { value: 'cover', label: 'Cover (crop)' },
+        { value: 'contain', label: 'Contain (letterbox)' },
+        { value: 'fill', label: 'Fill (stretch)' },
+        { value: 'outside', label: 'Outside' },
+      ] },
+      { kind: 'checkbox', name: 'withoutEnlargement', label: 'Never enlarge', default: true },
+      filenameField('resized'),
+    ],
+    (v) => withFilename({ width: num(v.width, 800), height: num(v.height, 800), fit: v.fit ?? 'inside', withoutEnlargement: bool(v.withoutEnlargement) }, v)),
+
+  meta('passport-photo-maker', 'edit', IMAGE, 'Image',
+    [
+      { kind: 'select', name: 'size', label: 'Photo size', default: '35x45mm', options: [
+        { value: '35x45mm', label: '35 x 45 mm (passport)' },
+        { value: '1x1', label: '1 x 1 in' },
+        { value: '4x6in', label: '4 x 6 in' },
+        { value: 'custom', label: 'Custom' },
+      ] },
+      { kind: 'number', name: 'width', label: 'Custom width (px)', default: 400, min: 10, max: 2000, visibleWhen: (v) => v.size === 'custom' },
+      { kind: 'number', name: 'height', label: 'Custom height (px)', default: 400, min: 10, max: 2000, visibleWhen: (v) => v.size === 'custom' },
+      filenameField('passport-photo'),
+    ],
+    (v) => withFilename({ size: v.size ?? '35x45mm', width: num(v.width, 400), height: num(v.height, 400) }, v)),
+
+  meta('signature-resizer', 'edit', IMAGE, 'Image',
+    [
+      { kind: 'number', name: 'width', label: 'Max width (px)', default: 300, min: 10, max: 1000 },
+      { kind: 'number', name: 'height', label: 'Max height (px)', default: 100, min: 10, max: 1000 },
+      { kind: 'select', name: 'format', label: 'Output format', default: 'png', options: [
+        { value: 'png', label: 'PNG (transparent)' },
+        { value: 'jpg', label: 'JPG' },
+      ] },
+      filenameField('signature'),
+    ],
+    (v) => withFilename({ width: num(v.width, 300), height: num(v.height, 100), format: v.format ?? 'png' }, v)),
 ];
 
 const META: Record<string, ToolMeta> = Object.fromEntries(metas.map((entry) => [entry.id, entry]));
