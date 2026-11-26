@@ -61,7 +61,7 @@ Copy `.env.example` to `.env` and fill in real values. The important ones:
 | `PDFSPROCKET_TRUST_PROXY` | `true` behind a trusted reverse proxy so rate limiting sees real client IPs. |
 | `PDFSPROCKET_ADSENSE_PUBLISHER_ID` | Server-side `pub-…` id, powers `/ads.txt` (404 when unset). |
 | `VITE_ADSENSE_PUBLISHER_ID`, `VITE_ADSENSE_SLOT_ID`, `VITE_GA_MEASUREMENT_ID` | Public ad/analytics ids; all consent-gated, ads/GA stay off until set **and** accepted. |
-| `VITE_CONTACT_EMAIL` | Public contact email; empty shows an honest "not configured" notice. |
+| `VITE_CONTACT_EMAIL` | Public contact email shown on `/contact`; empty uses the built-in default address. |
 | `PDFSPROCKET_AI_BASE_URL`, `PDFSPROCKET_AI_KEY`, `PDFSPROCKET_AI_MODEL` | AI tools. No key ⇒ tools disabled. Secrets are server-only, never sent to the browser. |
 
 Never put a secret in a `VITE_*` variable: those are compiled into the public bundle.
@@ -97,7 +97,7 @@ Use `deploy/nginx.conf`. Three settings are **critical** and easy to forget:
 
 1. Commit/back up before deploying (`git status` should be clean).
 2. Set a real `PDFSPROCKET_SITE_ORIGIN` / `VITE_SITE_ORIGIN`, then **rebuild**.
-3. Set `VITE_CONTACT_EMAIL` (or accept the honest placeholder).
+3. The contact email is baked into the build; override `VITE_CONTACT_EMAIL` only if you want a different public address.
 4. Install the tool binaries, or let the app hide those tools.
 5. If behind a proxy: `client_max_body_size`, long timeouts, and `PDFSPROCKET_TRUST_PROXY=true`.
 6. `npm test` (core + api) and `npm run build` must pass.

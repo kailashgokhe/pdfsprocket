@@ -1,8 +1,11 @@
-// Public contact address for the Contact page (build-time VITE variable).
-// Returns null when unset or malformed, so the page never shows an invented
-// address. When null, the page says contact details are not configured yet.
-export function contactEmail(): string | null {
+// Public contact address shown on the Contact page. This is baked into the
+// browser bundle (not a secret). A real default is included so local, CI and
+// Docker builds all show a working address without extra configuration;
+// VITE_CONTACT_EMAIL can override it at build time.
+const DEFAULT_CONTACT_EMAIL = 'gokhekailash@gmail.com';
+
+export function contactEmail(): string {
   const value = import.meta.env.VITE_CONTACT_EMAIL?.trim();
-  if (!value) return null;
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? value : null;
+  if (!value) return DEFAULT_CONTACT_EMAIL;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? value : DEFAULT_CONTACT_EMAIL;
 }

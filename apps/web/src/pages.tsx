@@ -50,18 +50,21 @@ export function Contact() {
   return (
     <div style={{ padding: '2rem 0' }}>
       <h1>Contact Us</h1>
-      {email ? (
-        <>
-          <p>For support, feedback or business enquiries, email us at:</p>
-          <p><a href={`mailto:${email}`}>{email}</a></p>
-          <p>We aim to reply within a few business days. Please do not send sensitive or confidential documents.</p>
-        </>
-      ) : (
-        <p>
-          A contact address has not been configured for this site yet. No contact form is available,
-          so please check back later.
-        </p>
-      )}
+      <p>
+        PDFSprocket is a free tool site. For help with a tool, feedback, bug reports or business
+        enquiries, email us at:
+      </p>
+      <p><a href={`mailto:${email}`}>{email}</a></p>
+      <h2>What to include</h2>
+      <p>
+        Mention the tool name (for example “Compress PDF”) and briefly describe what happened or
+        what you need. Screenshots help, but please do not send passwords or confidential documents.
+      </p>
+      <h2>Response time</h2>
+      <p>
+        We aim to reply within a few business days. There is no account, subscription or paid
+        support plan — the tools are free to use.
+      </p>
       <p><Link to="/">Back to home</Link></p>
     </div>
   );
