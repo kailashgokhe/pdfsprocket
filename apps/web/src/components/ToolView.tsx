@@ -5,6 +5,7 @@ import { defaultValues, metaFor, missingRequired, visibleFields, type OptionFiel
 import { contentFor } from '../toolContent.ts';
 import { AdSlot } from './Ads.tsx';
 import { Dropzone } from './Dropzone.tsx';
+import { EditPdfEditor } from './EditPdfEditor.tsx';
 import { ToolIcon } from './icons.tsx';
 
 interface ToolViewProps {
@@ -167,6 +168,10 @@ export function ToolView({ tool, related = [], onBack }: ToolViewProps) {
       )}
 
       <div className="workspace__body">
+        {tool.id === 'edit-pdf' ? (
+          <EditPdfEditor tool={tool} disabled={unavailable} />
+        ) : (
+          <>
         <Dropzone
           accept={meta.accept}
           kindLabel={meta.kindLabel}
@@ -260,6 +265,8 @@ export function ToolView({ tool, related = [], onBack }: ToolViewProps) {
               </button>
             )}
           </div>
+        )}
+          </>
         )}
       </div>
     </section>

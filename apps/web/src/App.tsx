@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { Routes, Route, Link, useNavigate, useLocation, useParams } from 'react-router-dom';
 import { fetchTools, type ToolSummary } from './api.ts';
 import { metaFor } from './tools.ts';
@@ -42,18 +42,20 @@ export function App({ initialTools = [] }: { initialTools?: ToolSummary[] } = {}
   return (
     <div className="page">
       <SeoForPath path={location.pathname} tool={currentTool} />
+      <ScrollManager />
       <AdsenseAutoAds />
       <GoogleAnalytics />
       <header className="topbar">
-        <button type="button" className="brand" onClick={goHome}>
+        <Link to="/" className="brand">
           <span className="brand__mark"><SprocketMark /></span>
           <span className="brand__name">PDF<span>Sprocket</span></span>
-        </button>
-          <nav className="topbar__nav">
-            <a href="/#tools">Tools</a>
-            <button type="button" style={{ background: 'none', border: 0, color: 'var(--muted)', fontWeight: 600, fontSize: 15 }} onClick={goHome}>Home</button>
-            <a href="/#security">Security</a>
-          </nav>
+        </Link>
+        <nav className="topbar__nav">
+          <Link to="/">Home</Link>
+          <a href="/#tools">All Tools</a>
+          <Link to="/about">About</Link>
+          <Link to="/contact">Contact</Link>
+        </nav>
       </header>
 
       <Routes>
@@ -94,9 +96,10 @@ export function App({ initialTools = [] }: { initialTools?: ToolSummary[] } = {}
 
 function Home({ tools, error, onSelect }: { tools: ToolSummary[]; error: string | null; onSelect: (t: ToolSummary) => void }) {
   const [query, setQuery] = useState('');
-  // Only surface tools this server can actually run; never show a broken tool
-  // as if it worked.
-  const catalog = tools.filter((t) => t.available !== false);
+  // Show every tool. Ones this server cannot run yet are marked unavailable
+  // and open a page that explains why. AI tools are hidden entirely until an
+  // AI provider is configured, so they never sit in the grid looking broken.
+  const catalog = tools.filter((t) => !(t.category === 'ai' && t.available === false));
   const filtered = catalog.filter((t) => {
     const q = query.toLowerCase();
     return !q || t.title.toLowerCase().includes(q) || t.summary.toLowerCase().includes(q) || t.id.toLowerCase().includes(q);
@@ -119,17 +122,19 @@ function Home({ tools, error, onSelect }: { tools: ToolSummary[]; error: string 
       <section id="tools" className="grid">
         {filtered.map((tool) => {
           const meta = metaFor(tool);
+          const available = tool.available !== false;
           return (
             <button
               key={tool.id}
               type="button"
-              className="card"
+              className={available ? 'card' : 'card card--off'}
               onClick={() => onSelect(tool)}
               style={{ ['--accent' as string]: meta.accent }}
             >
               <span className="card__icon"><ToolIcon id={tool.id} /></span>
               <span className="card__title">{tool.title}</span>
               <span className="card__summary">{tool.summary}</span>
+              {!available && <span className="card__badge">Unavailable</span>}
             </button>
           );
         })}
@@ -186,7 +191,41 @@ function ToolPage({ tools, onBack }: { tools: ToolSummary[]; onBack: () => void 
   const related = tools
     .filter((t) => t.id !== tool.id && t.category === tool.category && t.available !== false)
     .slice(0, 4);
-  return <ToolView tool={tool} related={related} onBack={onBack} />;
+  // key remounts ToolView per tool, so an old result or warning from the
+  // previous tool can never flash on a freshly opened page.
+  return <ToolView key={tool.id} tool={tool} related={related} onBack={onBack} />;
+}
+
+/**
+ * React Router keeps the scroll position between routes, so opening a tool
+ * could land on the bottom of the page (or on the previous tool's result).
+ * Scroll to the top on navigation, except when a #hash target is requested.
+ */
+// useLayoutEffect avoids a visible flash at the old position, but React warns
+// about it during the static prerender, so fall back to useEffect on the server.
+const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
+function ScrollManager() {
+  const { pathname, hash } = useLocation();
+
+  useIsomorphicLayoutEffect(() => {
+    if (hash) {
+      const target = document.getElementById(hash.slice(1));
+      if (target) {
+        target.scrollIntoView({ block: 'start' });
+        return;
+      }
+    }
+    // The stylesheet enables smooth scrolling; force an instant jump so a
+    // freshly opened tool starts at the top immediately.
+    const root = document.documentElement;
+    const previous = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    window.scrollTo(0, 0);
+    root.style.scrollBehavior = previous;
+  }, [pathname, hash]);
+
+  return null;
 }
 
 function NotFound({ onBack }: { onBack: () => void }) {

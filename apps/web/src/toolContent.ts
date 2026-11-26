@@ -78,6 +78,15 @@ const CONTENT: Record<string, Omit<ToolContent, 'related'>> = {
       { q: 'Can I undo a crop?', a: 'Keep the original file; cropping produces a new document.' },
     ],
   },
+  'edit-pdf': {
+    intro: 'Edit PDF opens your document in a visual editor so you can place text, highlight passages or white out unwanted content directly on the page. It is ideal for filling in a name, correcting a printed mistake or marking up a draft before sharing.',
+    steps: ['Upload the PDF you want to edit.', 'Pick Text, Highlight or Whiteout and click or drag on the page.', 'Adjust the selected item in the panel, then save and download.'],
+    faqs: [
+      { q: 'Does this change the original text?', a: 'No. Edits are drawn on top of the page, so the underlying content stays intact. Use Whiteout to cover something and place new Text over it.' },
+      { q: 'Which characters can I type?', a: 'The built-in fonts cover Latin letters, numbers and common punctuation. Emoji and non-Latin scripts are skipped.' },
+      { q: 'Can I edit several pages?', a: 'Yes. Add edits on any page, then save once to apply everything in a single PDF.' },
+    ],
+  },
   'jpg-to-pdf': {
     intro: 'Convert JPG to PDF turns one or more photos into a single tidy PDF. Great for sending receipts, IDs or photographed documents in a format everyone can open.',
     steps: ['Add one or more JPG images.', 'Arrange the order.', 'Download the combined PDF.'],

@@ -8,6 +8,7 @@ import { organizePdf } from './organizePdf.js';
 import { pageNumbers } from './pageNumbers.js';
 import { watermarkPdf } from './watermark.js';
 import { cropPdf } from './crop.js';
+import { editPdf } from './editPdf.js';
 import { makeImagesToPdfTool } from './imagesToPdf.js';
 import { flattenPdf } from './flattenPdf.js';
 import { compressPdf } from './compress.js';
@@ -40,6 +41,7 @@ const ALL = [
   pageNumbers,
   watermarkPdf,
   cropPdf,
+  editPdf,
   jpgToPdf,
   pngToPdf,
   flattenPdf,
@@ -84,6 +86,7 @@ export {
   pageNumbers,
   watermarkPdf,
   cropPdf,
+  editPdf,
   flattenPdf,
   compressPdf,
   repairPdf,

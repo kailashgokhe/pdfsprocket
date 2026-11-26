@@ -45,6 +45,7 @@ const ICONS: Record<string, string> = {
   'ai-summarizer': 'M4 5h16v6H4zM4 14h10v5H4z',
   'translate-pdf': 'M3 5h18M12 5v14M7 9l-2 6m10-6l-2 6M6 13h4M14 13h4',
   'compare-pdf': 'M4 6h6v4H4zM14 6h6v4h-6zM4 14h6v4H4zM14 14h6v4h-6z',
+  'edit-pdf': 'M4 20h16M5 16l2.5-8L15 5l4 4-5 7.5L5 16zM13 7l4 4',
   'html-to-pdf': 'M5 4h14v6H5zM5 14h7v6H5z',
 };
 

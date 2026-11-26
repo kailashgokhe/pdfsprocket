@@ -1,4 +1,5 @@
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { z } from 'zod';
@@ -10,6 +11,26 @@ import { SOFFICE, truncate } from './bin/bins.js';
 const optionsSchema = z.object({
   filename: z.string().max(60).optional(),
 });
+
+const NO_SPACE = /^\S+$/;
+
+/**
+ * LibreOffice on Windows aborts with a C++ exception when the
+ * `-env:UserInstallation` URL points at a path containing spaces. Pick a
+ * space-free base directory (the workspace path often has spaces, e.g. a user
+ * folder called "KD gokhe") and fall back to the system temp directory.
+ */
+async function createProfileDir(): Promise<string> {
+  for (const base of [process.env.PUBLIC, process.env.ProgramData, '/tmp', tmpdir()]) {
+    if (!base || !NO_SPACE.test(base)) continue;
+    try {
+      return await mkdtemp(join(base, 'pdfsprocket-lo-'));
+    } catch {
+      // try the next candidate
+    }
+  }
+  return mkdtemp(join(tmpdir(), 'pdfsprocket-lo-'));
+}
 
 export interface OfficeToolConfig {
   id: 'word-to-pdf' | 'excel-to-pdf' | 'powerpoint-to-pdf';
@@ -40,25 +61,31 @@ export function makeOfficeToPdfTool(config: OfficeToolConfig): ToolHandler {
       const soffice = await requireBinary(SOFFICE, config.title);
       const inputName = `input${config.extension}`;
       const inPath = await ctx.workspace.write(inputName, file.bytes);
-      const profile = pathToFileURL(join(ctx.workspace.dir, 'lo-profile')).href;
+      const profileDir = await createProfileDir();
+      const profile = pathToFileURL(profileDir).href;
 
-      const result = await run(
-        soffice,
-        [
-          `-env:UserInstallation=${profile}`,
-          '--headless',
-          '--norestore',
-          '--nolockcheck',
-          '--nodefault',
-          '--nofirststartwizard',
-          '--convert-to',
-          'pdf',
-          '--outdir',
-          ctx.workspace.dir,
-          inPath,
-        ],
-        { cwd: ctx.workspace.dir, timeoutMs: 180000 },
-      );
+      let result!: Awaited<ReturnType<typeof run>>;
+      try {
+        result = await run(
+          soffice,
+          [
+            `-env:UserInstallation=${profile}`,
+            '--headless',
+            '--norestore',
+            '--nolockcheck',
+            '--nodefault',
+            '--nofirststartwizard',
+            '--convert-to',
+            'pdf',
+            '--outdir',
+            ctx.workspace.dir,
+            inPath,
+          ],
+          { cwd: ctx.workspace.dir, timeoutMs: 180000 },
+        );
+      } finally {
+        await rm(profileDir, { recursive: true, force: true }).catch(() => undefined);
+      }
       if (result.code !== 0) {
         throw new AppError('PROCESSING_FAILED', `Conversion failed. ${truncate(result.stderr)}`);
       }

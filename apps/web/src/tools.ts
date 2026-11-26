@@ -169,6 +169,10 @@ const metas: ToolMeta[] = [
     ],
     (v) => withFilename({ top: num(v.top, 0), right: num(v.right, 0), bottom: num(v.bottom, 0), left: num(v.left, 0) }, v)),
 
+  // Edit PDF uses the visual editor in components/EditPdfEditor.tsx, which
+  // builds its own options; there are no generic form fields here.
+  meta('edit-pdf', 'edit', PDF, 'PDF', [], () => ({})),
+
   meta('jpg-to-pdf', 'convert-to-pdf', 'image/jpeg', 'JPEG',
     [
       { kind: 'select', name: 'pageSize', label: 'Page size', default: 'fit', options: [

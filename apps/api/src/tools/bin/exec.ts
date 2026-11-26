@@ -40,13 +40,33 @@ function canSpawn(binary: string): Promise<boolean> {
         resolve(value);
       }
     };
+    let child: ReturnType<typeof spawn>;
     try {
-      const child = spawn(binary, ['--version'], { windowsHide: true, stdio: 'ignore' });
-      child.on('error', () => done(false));
-      child.on('close', () => done(true));
+      child = spawn(binary, ['--version'], { windowsHide: true, stdio: 'ignore' });
     } catch {
       done(false);
+      return;
     }
+    // Some launchers (notably LibreOffice's Windows soffice.exe) keep running
+    // after --version instead of exiting. A successful spawn already proves the
+    // binary exists, so stop waiting after a few seconds rather than hanging
+    // server startup.
+    const timer = setTimeout(() => {
+      try {
+        child.kill();
+      } catch {
+        // ignore
+      }
+      done(true);
+    }, 5000);
+    child.on('error', () => {
+      clearTimeout(timer);
+      done(false);
+    });
+    child.on('close', () => {
+      clearTimeout(timer);
+      done(true);
+    });
   });
 }
 

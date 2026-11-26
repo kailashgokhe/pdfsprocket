@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PDFDocument } from 'pdf-lib';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { PDFDocument, StandardFonts, degrees } from 'pdf-lib';
 import { AppError } from '@pdfsprocket/core';
 import type { ToolContext, UploadedFile } from '@pdfsprocket/core';
 import {
@@ -13,6 +16,7 @@ import {
   pageNumbers,
   watermarkPdf,
   cropPdf,
+  editPdf,
   flattenPdf,
   jpgToPdf,
   pngToPdf,
@@ -20,8 +24,11 @@ import {
 import { parsePageRanges } from '../tools/split.js';
 import { parsePageList, parsePageOrder } from '../tools/pageRanges.js';
 import { requireBinary, resolveBinary } from '../tools/bin/exec.js';
+import { GHOSTSCRIPT } from '../tools/bin/bins.js';
 import { compressPdf, protectPdf } from '../tools/index.js';
 import { parseRegions } from '../tools/redact.js';
+import { computeCenteredWatermark } from '../tools/watermark.js';
+import { displayToUser } from '../tools/editPdf.js';
 async function makePdf(pages: number, label: string): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   for (let i = 0; i < pages; i += 1) {
@@ -37,15 +44,20 @@ function upload(filename: string, bytes: Uint8Array): UploadedFile {
 }
 
 function ctx(toolId: string, files: UploadedFile[], options: Record<string, unknown> = {}): ToolContext {
+  const dir = mkdtempSync(join(tmpdir(), 'pdfsprocket-test-'));
   return {
     jobId: 'test-job',
     toolId,
     files,
     options,
     workspace: {
-      dir: '/tmp',
-      path: (...s: string[]) => s.join('/'),
-      write: async () => '',
+      dir,
+      path: (...s: string[]) => join(dir, ...s),
+      write: async (name: string, bytes: Uint8Array) => {
+        const target = join(dir, name);
+        writeFileSync(target, bytes);
+        return target;
+      },
     },
   };
 }
@@ -180,6 +192,31 @@ test('watermark-pdf keeps page count and reports', async () => {
   assert.equal(out.getPageCount(), 2);
 });
 
+test('watermark-pdf auto-fits long text and centres it on the page', async () => {
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.HelveticaBold);
+  const text = 'Rajesh Kumar Sharma - Personal Copy - Do Not Distribute';
+
+  for (const [w, h] of [[595.28, 841.89], [841.89, 595.28], [300, 400]] as const) {
+    const layout = computeCenteredWatermark(font, text, 72, w, h, -45);
+    const xs = layout.corners.map((c) => c[0]);
+    const ys = layout.corners.map((c) => c[1]);
+
+    assert.ok(layout.size < 72, `expected auto-shrink on ${w}x${h}`);
+    assert.ok(Math.min(...xs) >= 0 && Math.max(...xs) <= w, `fits horizontally on ${w}x${h}`);
+    assert.ok(Math.min(...ys) >= 0 && Math.max(...ys) <= h, `fits vertically on ${w}x${h}`);
+    assert.ok(Math.abs((Math.min(...xs) + Math.max(...xs)) / 2 - w / 2) < 0.5, `centred horizontally on ${w}x${h}`);
+    assert.ok(Math.abs((Math.min(...ys) + Math.max(...ys)) / 2 - h / 2) < 0.5, `centred vertically on ${w}x${h}`);
+  }
+});
+
+test('watermark-pdf keeps the requested size when the text already fits', async () => {
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.HelveticaBold);
+  const layout = computeCenteredWatermark(font, 'DRAFT', 48, 595.28, 841.89, -45);
+  assert.equal(layout.size, 48);
+});
+
 test('crop-pdf narrows the crop box', async () => {
   const source = upload('doc.pdf', await makePdf(1, 'd'));
   const result = await cropPdf.run(ctx('crop-pdf', [source], { top: 10, bottom: 10, left: 10, right: 10 }));
@@ -237,6 +274,41 @@ test('compress-pdf either succeeds or reports itself unavailable', async () => {
   }
 });
 
+test('compress-pdf shrinks a JPEG-only scan instead of returning it unchanged', async () => {
+  const ghostscript = await resolveBinary(GHOSTSCRIPT);
+  if (!ghostscript) return; // dependency not installed in this environment
+
+  const sharp = (await import('sharp')).default;
+  const doc = await PDFDocument.create();
+  for (let p = 0; p < 2; p += 1) {
+    const pixels = Buffer.alloc(900 * 1200 * 3);
+    for (let i = 0; i < pixels.length; i += 1) pixels[i] = (i * 31 + p * 17) % 256;
+    const jpeg = await sharp(pixels, { raw: { width: 900, height: 1200, channels: 3 } })
+      .jpeg({ quality: 92 })
+      .toBuffer();
+    const image = await doc.embedJpg(jpeg);
+    const page = doc.addPage([595.28, 841.89]);
+    page.drawImage(image, { x: 40, y: 40, width: 515, height: 760 });
+  }
+
+  const source = upload('scan.pdf', await doc.save());
+  const before = source.bytes.length;
+  const result = await compressPdf.run(ctx('compress-pdf', [source], { level: 'recommended' }));
+
+  assert.ok(result.files[0]!.bytes.length < before, 'expected the JPEG scan to shrink');
+  assert.match(result.warnings![0]!, /Reduced size by \d+%/);
+});
+
+test('compress-pdf never returns a file larger than the upload', async () => {
+  const ghostscript = await resolveBinary(GHOSTSCRIPT);
+  if (!ghostscript) return;
+
+  const source = upload('doc.pdf', await makePdf(1, 'd'));
+  const before = source.bytes.length;
+  const result = await compressPdf.run(ctx('compress-pdf', [source], { level: 'high' }));
+  assert.ok(result.files[0]!.bytes.length <= before);
+});
+
 test('protect-pdf requires an owner password before touching binaries', async () => {
   const source = upload('doc.pdf', await makePdf(1, 'd'));
   await assert.rejects(() => protectPdf.run(ctx('protect-pdf', [source], {})), (e: unknown) => {
@@ -270,4 +342,48 @@ test('ai-summarizer reports unavailable when AI/text extraction is not configure
     assert.ok(['TOOL_UNAVAILABLE', 'VALIDATION_FAILED'].includes(e.code));
     return true;
   });
+});
+
+test('edit-pdf draws text and boxes while keeping the page count', async () => {
+  const source = upload('report.pdf', await makePdf(2, 'e'));
+  const edits = [
+    { type: 'text', page: 0, x: 0.1, y: 0.1, text: 'Approved', fontSize: 18, bold: true, color: '#1f2937' },
+    { type: 'highlight', page: 0, x: 0.1, y: 0.3, width: 0.4, height: 0.05 },
+    { type: 'whiteout', page: 1, x: 0.2, y: 0.2, width: 0.3, height: 0.1 },
+  ];
+  const result = await editPdf.run(ctx('edit-pdf', [source], { edits }));
+  const out = await PDFDocument.load(result.files[0]!.bytes);
+  assert.equal(out.getPageCount(), 2);
+  assert.match(result.files[0]!.filename, /-edited\.pdf$/);
+  assert.match(result.warnings![0]!, /3 edit\(s\).*2 page/);
+});
+
+test('edit-pdf maps display coordinates through page rotation', async () => {
+  const doc = await PDFDocument.create();
+  const page = doc.addPage([200, 100]);
+
+  assert.deepEqual(displayToUser(page, 0, 0), { x: 0, y: 100 });
+  assert.deepEqual(displayToUser(page, 1, 1), { x: 200, y: 0 });
+
+  page.setRotation(degrees(90));
+  assert.deepEqual(displayToUser(page, 0, 0), { x: 0, y: 0 });
+  assert.deepEqual(displayToUser(page, 1, 0), { x: 0, y: 100 });
+
+  page.setRotation(degrees(180));
+  assert.deepEqual(displayToUser(page, 0, 0), { x: 200, y: 0 });
+  assert.deepEqual(displayToUser(page, 1, 1), { x: 0, y: 100 });
+
+  page.setRotation(degrees(270));
+  assert.deepEqual(displayToUser(page, 0, 0), { x: 200, y: 100 });
+  assert.deepEqual(displayToUser(page, 1, 0), { x: 200, y: 0 });
+});
+
+test('edit-pdf rejects edits that point past the last page', async () => {
+  const source = upload('one.pdf', await makePdf(1, 'e'));
+  await assert.rejects(
+    () => editPdf.run(ctx('edit-pdf', [source], {
+      edits: [{ type: 'text', page: 4, x: 0.1, y: 0.1, text: 'Nope' }],
+    })),
+    /only has 1 page/,
+  );
 });

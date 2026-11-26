@@ -68,7 +68,7 @@ export const htmlToPdf: ToolHandler = {
     });
     try {
       const page = await browser.newPage();
-      await page.setContent(html, { waitUntil: 'networkidle0' });
+      await page.setContent(html, { waitUntil: 'load' });
       const bytes = await page.pdf({
         format: options.format,
         landscape: options.landscape,
