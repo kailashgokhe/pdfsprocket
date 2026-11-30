@@ -68,25 +68,43 @@ Never put a secret in a `VITE_*` variable: those are compiled into the public bu
 
 ## Deploy with Docker (recommended)
 
+For production use the ready-made Caddy + Compose stack in **`deploy/`** — it
+terminates HTTPS automatically and is configured for `https://pdfsprocket.com`.
+Full VPS/DNS/SSL walkthrough: **`deploy/DEPLOY.md`**.
+
+```bash
+cd deploy
+# Optional: create .env here for AI keys / ad IDs (gitignored).
+docker compose config >/dev/null && echo "compose OK"
+docker compose up -d --build
+docker compose logs -f web
+```
+
+Only ports `80` and `443` are published; the app stays internal on `8080`.
+The image installs Ghostscript, qpdf, LibreOffice, ocrmypdf/tesseract so those
+tools become available automatically. Job files live in the `pdfsprocket-data`
+volume; Caddy certificates live in `caddy-data`.
+
+To build/run the image manually (no reverse proxy):
+
 ```bash
 docker build \
-  --build-arg PDFSPROCKET_SITE_ORIGIN=https://your-domain.com \
-  --build-arg VITE_SITE_ORIGIN=https://your-domain.com \
+  --build-arg PDFSPROCKET_SITE_ORIGIN=https://pdfsprocket.com \
+  --build-arg VITE_SITE_ORIGIN=https://pdfsprocket.com \
+  --build-arg VITE_CONTACT_EMAIL=gokhekailash@gmail.com \
   -t pdfsprocket .
 
 docker run -d --name pdfsprocket -p 8080:8080 \
-  -e PDFSPROCKET_SITE_ORIGIN=https://your-domain.com \
+  -e PDFSPROCKET_SITE_ORIGIN=https://pdfsprocket.com \
   -e PDFSPROCKET_TRUST_PROXY=true \
-  -v pdfsprocket-data:/data \
+  -v pdfsprocket-data:/data/jobs \
   pdfsprocket
 ```
 
-The image installs Ghostscript, qpdf, LibreOffice, ocrmypdf/tesseract so those
-tools become available automatically. Mount a volume at the workspace dir.
+### Reverse proxy (nginx alternative)
 
-### Reverse proxy (nginx)
-
-Use `deploy/nginx.conf`. Three settings are **critical** and easy to forget:
+`deploy/Caddyfile` is the primary setup. If you prefer nginx + certbot, use
+`deploy/nginx.conf` instead. Three settings are **critical** and easy to forget:
 
 - `client_max_body_size` ≥ `420m` (default 1 MB would reject every upload).
 - `proxy_read_timeout` / `proxy_send_timeout` ≥ `600s` (OCR/office jobs are slow).
@@ -95,7 +113,7 @@ Use `deploy/nginx.conf`. Three settings are **critical** and easy to forget:
 
 ## Pre-launch checklist
 
-1. Commit/back up before deploying (`git status` should be clean).
+1. Follow `deploy/DEPLOY.md`; commit/back up before deploying (`git status` should be clean).
 2. Set a real `PDFSPROCKET_SITE_ORIGIN` / `VITE_SITE_ORIGIN`, then **rebuild**.
 3. The contact email is baked into the build; override `VITE_CONTACT_EMAIL` only if you want a different public address.
 4. Install the tool binaries, or let the app hide those tools.

@@ -1,0 +1,53 @@
+# PDFSprocket Caddyfile — automatic HTTPS with Let's Encrypt.
+#
+# Mounted by deploy/docker-compose.yml at /etc/caddy/Caddyfile (read-only).
+# IMPORTANT: DNS for BOTH pdfsprocket.com and www.pdfsprocket.com must already
+# point to this VPS, and ports 80/443 must be reachable, before Caddy starts.
+#
+# Caddy has no upload body-size cap here; the app enforces 100 MB/file and
+# 400 MB/job. If you put another proxy in front, raise its body limit to 420m.
+
+{
+    # Certificate expiry/renewal notices go to a mailbox you actually monitor.
+    email gokhekailash@gmail.com
+}
+
+# One canonical host: https://pdfsprocket.com
+# HTTP -> HTTPS, and www -> apex (308 keeps the method/body intact).
+http://pdfsprocket.com,
+http://www.pdfsprocket.com,
+https://www.pdfsprocket.com {
+    redir https://pdfsprocket.com{uri} 308
+}
+
+https://pdfsprocket.com {
+    encode zstd gzip
+
+    header {
+        -Server
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
+        # Enable only after every subdomain you use is HTTPS-ready:
+        # Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    }
+
+    reverse_proxy web:8080 {
+        # Preserve the public host so the app's origin checks keep working.
+        header_up Host {host}
+
+        # Overwrite (never append) X-Forwarded-For. The app runs with
+        # PDFSPROCKET_TRUST_PROXY=true, so appending would let a client
+        # spoof the IP used by the rate limiter.
+        header_up X-Forwarded-For {client_ip}
+        header_up X-Forwarded-Proto https
+
+        transport http {
+            dial_timeout 30s
+            response_header_timeout 600s
+        }
+
+        # Do not buffer long-running job/poll responses.
+        flush_interval -1
+    }
+}

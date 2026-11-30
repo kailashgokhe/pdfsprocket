@@ -1,0 +1,74 @@
+# PDFSprocket production stack.
+#
+# Usage (on the VPS):
+#   cd ~/pdfsprocket/deploy
+#   docker compose up -d --build
+#
+# Caddy terminates TLS and renews Let's Encrypt certificates automatically.
+# Only ports 80/443 need to be open on the VPS firewall.
+#
+# The app's canonical origin is already baked into the built files as
+# https://pdfsprocket.com, so no extra rebuild step is needed for the domain.
+
+name: pdfsprocket
+
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      args:
+        PDFSPROCKET_SITE_ORIGIN: https://pdfsprocket.com
+        VITE_SITE_ORIGIN: https://pdfsprocket.com
+        VITE_CONTACT_EMAIL: gokhekailash@gmail.com
+        # Public IDs only. Set them in deploy/.env when your accounts are ready.
+        VITE_ADSENSE_PUBLISHER_ID: ${VITE_ADSENSE_PUBLISHER_ID:-}
+        VITE_ADSENSE_SLOT_ID: ${VITE_ADSENSE_SLOT_ID:-}
+        VITE_GA_MEASUREMENT_ID: ${VITE_GA_MEASUREMENT_ID:-}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 8080
+      HOST: 0.0.0.0
+      PDFSPROCKET_SITE_ORIGIN: https://pdfsprocket.com
+      PDFSPROCKET_WORKSPACE: /data/jobs
+      JOB_CONCURRENCY: ${JOB_CONCURRENCY:-4}
+      PDFSPROCKET_RATE_MAX: ${PDFSPROCKET_RATE_MAX:-120}
+      PDFSPROCKET_RATE_WINDOW_MS: ${PDFSPROCKET_RATE_WINDOW_MS:-3600000}
+      # Powers /ads.txt. Server-only; safe to leave empty until approved.
+      PDFSPROCKET_ADSENSE_PUBLISHER_ID: ${PDFSPROCKET_ADSENSE_PUBLISHER_ID:-}
+      # Caddy is a trusted reverse proxy and overwrites X-Forwarded-For.
+      PDFSPROCKET_TRUST_PROXY: "true"
+      # Optional AI tools. Put real values in deploy/.env on the VPS to enable.
+      PDFSPROCKET_AI_BASE_URL: ${PDFSPROCKET_AI_BASE_URL:-}
+      PDFSPROCKET_AI_KEY: ${PDFSPROCKET_AI_KEY:-}
+      PDFSPROCKET_AI_MODEL: ${PDFSPROCKET_AI_MODEL:-gpt-4o-mini}
+    volumes:
+      - pdfsprocket-data:/data/jobs
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      # First start can take ~60s (prerendered site + binary probes).
+      start_period: 90s
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - web
+
+volumes:
+  pdfsprocket-data:
+  caddy-data:
+  caddy-config:
