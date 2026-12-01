@@ -36,7 +36,7 @@ Ye guide `pdfsprocket.com` ko live karne ke liye hai. Domain already Porkbun par
 
 ---
 
-## 2. VPS setup (Ubuntu 24.04)
+## 2. VPS setup (Ubuntu 22.04)
 
 RupeeCloud me server banate time **Ubuntu 22.04 LTS** chuno aur IPv4 enable rakho. SSH se login karo:
 
