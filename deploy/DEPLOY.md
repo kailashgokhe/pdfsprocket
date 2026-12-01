@@ -17,7 +17,7 @@ Ye guide `pdfsprocket.com` ko live karne ke liye hai. Domain already Porkbun par
 | Domain | `pdfsprocket.com` (registered 30 Nov 2026, expires 30 Nov 2027) |
 | Registrar | Porkbun (default nameservers: `curitiba/fortaleza/maceio/salvador.ns.porkbun.com`) |
 | Registrant | `Kailash Gokhe`, `gokhekailash@gmail.com` (WHOIS privacy ON, 2FA ON rakhein) |
-| Hosting | VPS with Docker — **Hetzner CX21** recommended (~€5–6/mo, 2 vCPU / 4 GB / 40 GB) |
+| Hosting | VPS with Docker — **RupeeCloud Nano** (₹949 + 18% GST = ₹1,119.82/mo, 2 vCPU / 4 GB / 40 GB NVMe, Delhi) |
 | Reverse proxy | **Caddy 2** — automatic Let's Encrypt SSL, auto-renew |
 | App port | Internal `8080` only. Public me sirf `80` + `443` open karein. |
 
@@ -27,7 +27,7 @@ Ye guide `pdfsprocket.com` ko live karne ke liye hai. Domain already Porkbun par
 
 ## 1. Quick path (TL;DR)
 
-1. Hetzner CX21 (Ubuntu 24.04) VPS kharido → IPv4 note karo.
+1. RupeeCloud Nano (Ubuntu 22.04) VPS kharido → IPv4 note karo.
 2. Firewall par `22`, `80`, `443` open karo.
 3. Porkbun DNS me purane parking A/AAAA records delete karo; `A @ <VPS_IP>` aur `A www <VPS_IP>` daalo.
 4. VPS par repo clone karo → `cd ~/pdfsprocket/deploy` → `docker compose up -d --build`.
@@ -38,7 +38,7 @@ Ye guide `pdfsprocket.com` ko live karne ke liye hai. Domain already Porkbun par
 
 ## 2. VPS setup (Ubuntu 24.04)
 
-Hetzner me server banate time **Ubuntu 24.04** chuno aur IPv4 enable rakho. SSH se login karo:
+RupeeCloud me server banate time **Ubuntu 22.04 LTS** chuno aur IPv4 enable rakho. SSH se login karo:
 
 ```bash
 ssh root@<VPS_IP>
@@ -77,7 +77,7 @@ ufw enable
 ufw status verbose
 ```
 
-Agar Hetzner Cloud Firewall bhi use kar rahe hain to usme bhi TCP `22`, `80`, `443` allow karo (ya SSH sirf apne IP tak restrict karo).
+Agar RupeeCloud panel me firewall/security group bhi hai to usme bhi TCP `22`, `80`, `443` allow karo (ya SSH sirf apne IP tak restrict karo).
 
 ---
 
@@ -273,11 +273,11 @@ Secret sirf `deploy/.env` me. `VITE_*` public bundle me chale jate hain — unme
 
 ## 10. Security / maintenance checklist
 
-- [ ] Porkbun, Hetzner aur GitHub par **2FA ON**.
+- [ ] Porkbun, RupeeCloud aur GitHub par **2FA ON**.
 - [ ] `deploy/.env` sirf VPS par; GitHub par kabhi na aaye (`git check-ignore -v deploy/.env` verify kar chuke hain).
 - [ ] Port `8080` firewall me **band**; sirf `22/80/443` open.
 - [ ] Caddy `caddy-data` volume ka backup/restore samajh lo (certificate yahin hai; khud renew bhi hoti hai).
-- [ ] Hetzner snapshot ya weekly backup on karo.
+- [ ] RupeeCloud snapshot ya weekly backup on karo.
 - [ ] Contact email/CI already GitHub par clean hain — naya secret push karne se pehle `git status` dekho.
 - [ ] GSC TXT record zinda rakho.
 
