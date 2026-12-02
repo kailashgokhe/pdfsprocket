@@ -282,9 +282,12 @@ Secret sirf `deploy/.env` me. `VITE_*` public bundle me chale jate hain — unme
 - [x] `unattended-upgrades` enabled (security patches automatic).
 - [x] Docker log rotation (`10 MB × 3` per service).
 - [x] HSTS, `X-Frame-Options`, request body cap Caddy me enabled.
+- [x] 2 GB swap + `vm.swappiness=10` (heavy PDF jobs ke liye safety net).
+- [x] journald cap `200 MB` + monthly Docker/image cleanup cron.
+- [x] GitHub Actions uptime check har 15 min (`Uptime` workflow, `uptime` label issue).
 - [ ] Caddy `caddy-data` volume ka backup/restore samajh lo (certificate yahin hai; khud renew bhi hoti hai).
 - [ ] RupeeCloud snapshot ya weekly backup on karo.
-- [ ] UptimeRobot/BetterStack se `https://pdfsprocket.com/health` monitor karo.
+- [ ] UptimeRobot/BetterStack se `https://pdfsprocket.com/health` monitor karo (email/SMS alerts ke liye).
 - [ ] Contact email/CI already GitHub par clean hain — naya secret push karne se pehle `git status` dekho.
 - [ ] GSC TXT record zinda rakho.
 
@@ -298,6 +301,13 @@ docker compose ps
 ```
 
 `docker compose ps` me dono containers `Up`/`healthy` hone chahiye. `web` unhealthy ho to `docker compose logs --tail=100 web` dekho.
+
+VPS par ye system-level hardening already applied hai:
+
+- 2 GB swap file (`/swap.img`) + `vm.swappiness=10`
+- journald cap `200 MB` (`/etc/systemd/journald.conf.d/99-pdfsprocket.conf`)
+- monthly cleanup (`/etc/cron.monthly/pdfsprocket-cleanup`): dangling images, old build cache, journal vacuum
+- GitHub Actions `Uptime` workflow: har 15 min `/health` check; fail hone par `uptime` label wala issue khulta hai, recover hone par band ho jata hai
 
 ---
 
