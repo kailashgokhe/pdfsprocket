@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
-import { Routes, Route, Link, useNavigate, useLocation, useParams } from 'react-router-dom';
+import { Routes, Route, Link, useNavigate, useLocation, useParams } from 'react-router';
 import { fetchTools, type ToolSummary } from './api.ts';
 import { metaFor } from './tools.ts';
 import { ToolIcon, SprocketMark } from './components/icons.tsx';

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { createJob, downloadUrl, fetchJob, type JobSnapshot, type ToolSummary } from '../api.ts';
 import { defaultValues, metaFor, missingRequired, visibleFields, type OptionField } from '../tools.ts';
 import { contentFor } from '../toolContent.ts';

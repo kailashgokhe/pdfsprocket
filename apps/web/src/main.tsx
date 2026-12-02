@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
-import { BrowserRouter } from 'react-router-dom';
+import { BrowserRouter } from 'react-router';
 import { App } from './App.tsx';
 import type { ToolSummary } from './api.ts';
 import './styles.css';
@@ -23,7 +23,7 @@ const initialTools = readInitialTools();
 
 const tree = (
   <StrictMode>
-    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <BrowserRouter>
       <App initialTools={initialTools} />
     </BrowserRouter>
   </StrictMode>

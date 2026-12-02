@@ -1,5 +1,5 @@
 import { renderToString } from 'react-dom/server';
-import { StaticRouter } from 'react-router-dom/server';
+import { StaticRouter } from 'react-router';
 import { App } from './App.tsx';
 import type { ToolSummary } from './api.ts';
 import { publicPaths, seoForPath, jsonLdForPath, canonicalForPath, toolForPath, isPublicPath } from './siteMeta.ts';
@@ -15,7 +15,7 @@ export interface PageHead {
 
 export function render(path: string, tools: ToolSummary[]): string {
   return renderToString(
-    <StaticRouter location={path} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <StaticRouter location={path}>
       <App initialTools={tools} />
     </StaticRouter>,
   );

@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { contactEmail } from './contact.ts';
 
 declare const __FOUNDER_PHOTO__: string | undefined;
