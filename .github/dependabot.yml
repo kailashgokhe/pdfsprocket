@@ -10,10 +10,14 @@ updates:
       timezone: Asia/Kolkata
     open-pull-requests-limit: 5
     groups:
-      dev-dependencies:
-        dependency-type: development
-      production-dependencies:
-        dependency-type: production
+      npm-minor-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    # Major bumps need a manual migration (zod 4, @types/node 25, Vite 7, ...).
+    # GitHub vulnerability alerts remain enabled; review security advisories separately.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: "/"
@@ -23,3 +27,10 @@ updates:
       time: "04:15"
       timezone: Asia/Kolkata
     open-pull-requests-limit: 3
+    groups:
+      actions-minor-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
