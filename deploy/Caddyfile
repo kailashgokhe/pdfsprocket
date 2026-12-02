@@ -4,12 +4,11 @@
 # IMPORTANT: DNS for BOTH pdfsprocket.com and www.pdfsprocket.com must already
 # point to this VPS, and ports 80/443 must be reachable, before Caddy starts.
 #
-# Caddy has no upload body-size cap here; the app enforces 100 MB/file and
+# Caddy caps each request at 420 MB; the app enforces 100 MB/file and
 # 400 MB/job. If you put another proxy in front, raise its body limit to 420m.
-
 {
-    # Certificate expiry/renewal notices go to a mailbox you actually monitor.
-    email gokhekailash@gmail.com
+	# Certificate expiry/renewal notices go to a mailbox you actually monitor.
+	email gokhekailash@gmail.com
 }
 
 # One canonical host: https://pdfsprocket.com
@@ -17,37 +16,50 @@
 http://pdfsprocket.com,
 http://www.pdfsprocket.com,
 https://www.pdfsprocket.com {
-    redir https://pdfsprocket.com{uri} 308
+	# Send HSTS on the redirect too, so browsers pin HTTPS as early as possible.
+	header Strict-Transport-Security "max-age=31536000"
+	redir https://pdfsprocket.com{uri} 308
 }
 
 https://pdfsprocket.com {
-    encode zstd gzip
+	encode zstd gzip
 
-    header {
-        -Server
-        X-Content-Type-Options "nosniff"
-        Referrer-Policy "strict-origin-when-cross-origin"
-        Permissions-Policy "camera=(), microphone=(), geolocation=()"
-        # Enable only after every subdomain you use is HTTPS-ready:
-        # Strict-Transport-Security "max-age=31536000; includeSubDomains"
-    }
+	header {
+		-Server
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		# HTTPS-only for one year. Add "; includeSubDomains" only after every
+		# subdomain (including vps.) has a valid HTTPS certificate.
+		Strict-Transport-Security "max-age=31536000"
+	}
 
-    reverse_proxy web:8080 {
-        # Preserve the public host so the app's origin checks keep working.
-        header_up Host {host}
+	# Match the app's 400 MB/job limit, plus multipart overhead.
+	request_body {
+		max_size 420MB
+	}
 
-        # Overwrite (never append) X-Forwarded-For. The app runs with
-        # PDFSPROCKET_TRUST_PROXY=true, so appending would let a client
-        # spoof the IP used by the rate limiter.
-        header_up X-Forwarded-For {client_ip}
-        header_up X-Forwarded-Proto https
+	# Vite emits content-hashed filenames under /assets, so they are immutable.
+	@immutableAssets path /assets/*
+	header @immutableAssets Cache-Control "public, max-age=31536000, immutable"
 
-        transport http {
-            dial_timeout 30s
-            response_header_timeout 600s
-        }
+	reverse_proxy web:8080 {
+		# Preserve the public host so the app's origin checks keep working.
+		header_up Host {host}
 
-        # Do not buffer long-running job/poll responses.
-        flush_interval -1
-    }
+		# Overwrite (never append) X-Forwarded-For. The app runs with
+		# PDFSPROCKET_TRUST_PROXY=true, so appending would let a client
+		# spoof the IP used by the rate limiter.
+		header_up X-Forwarded-For {client_ip}
+		header_up X-Forwarded-Proto https
+
+		transport http {
+			dial_timeout 30s
+			response_header_timeout 600s
+		}
+
+		# Do not buffer long-running job/poll responses.
+		flush_interval -1
+	}
 }

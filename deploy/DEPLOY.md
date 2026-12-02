@@ -225,6 +225,8 @@ docker compose up -d --build
 - Sirf `.env` me AI key / rate / ads server ID badla ho to `docker compose up -d` kaafi hai.
 - `VITE_*` (ads slot, GA, contact) **build-time** hote hain — unke liye `--build` zaroori hai.
 - Purani image cleanup: `docker image prune -f`.
+- Container logs per service `10 MB × 3` par rotate hote hain (`deploy/docker-compose.yml`), isliye disk bharne ka risk kam hai.
+- `deploy/Caddyfile` me HSTS, `X-Frame-Options`, 420 MB request cap aur hashed assets ke liye immutable caching enabled hai.
 
 Rollback chahiye to:
 
@@ -275,11 +277,27 @@ Secret sirf `deploy/.env` me. `VITE_*` public bundle me chale jate hain — unme
 
 - [ ] Porkbun, RupeeCloud aur GitHub par **2FA ON**.
 - [ ] `deploy/.env` sirf VPS par; GitHub par kabhi na aaye (`git check-ignore -v deploy/.env` verify kar chuke hain).
-- [ ] Port `8080` firewall me **band**; sirf `22/80/443` open.
+- [x] Port `8080` firewall me **band**; sirf `22/80/443` open (UFW).
+- [x] SSH key-only login; password authentication off.
+- [x] `unattended-upgrades` enabled (security patches automatic).
+- [x] Docker log rotation (`10 MB × 3` per service).
+- [x] HSTS, `X-Frame-Options`, request body cap Caddy me enabled.
 - [ ] Caddy `caddy-data` volume ka backup/restore samajh lo (certificate yahin hai; khud renew bhi hoti hai).
 - [ ] RupeeCloud snapshot ya weekly backup on karo.
+- [ ] UptimeRobot/BetterStack se `https://pdfsprocket.com/health` monitor karo.
 - [ ] Contact email/CI already GitHub par clean hain — naya secret push karne se pehle `git status` dekho.
 - [ ] GSC TXT record zinda rakho.
+
+Mahine me ek baar:
+
+```bash
+apt update && apt upgrade -y
+docker system df
+docker image prune -f
+docker compose ps
+```
+
+`docker compose ps` me dono containers `Up`/`healthy` hone chahiye. `web` unhealthy ho to `docker compose logs --tail=100 web` dekho.
 
 ---
 
