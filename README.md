@@ -4,6 +4,13 @@ Free, privacy-first PDF and image tools. A single Node service serves both the
 prerendered React site and the JSON API on one port. Uploads are processed in
 isolated workspaces and deleted automatically after two hours.
 
+**Live site:** [pdfsprocket.com](https://pdfsprocket.com) · popular:
+[Compress PDF online free](https://pdfsprocket.com/compress-pdf),
+[Merge PDF](https://pdfsprocket.com/merge-pdf), and
+[Split PDF](https://pdfsprocket.com/split-pdf). Guides:
+[Compress PDF for email](https://pdfsprocket.com/guides/compress-pdf-for-email) ·
+[Compress PDF under 1 MB](https://pdfsprocket.com/guides/compress-pdf-under-1mb).
+
 - **Site + API:** `apps/web` (React + Vite, prerendered to static HTML) and
   `apps/api` (Fastify).
 - **Shared logic:** `packages/core` (job queue, workspace/limits, errors).
