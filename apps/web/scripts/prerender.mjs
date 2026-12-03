@@ -101,6 +101,7 @@ function page(path, head, body) {
     '<meta charset="UTF-8" />',
     '<meta name="viewport" content="width=device-width, initial-scale=1.0" />',
     '<meta name="theme-color" content="#e5322d" />',
+    '<meta name="msvalidate.01" content="C9069D1ED28CA9640B61CD0EF072006E" />',
     '<link rel="icon" type="image/svg+xml" href="/favicon.svg" />',
     '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />',
     `<title>${escapeText(head.title)}</title>`,
