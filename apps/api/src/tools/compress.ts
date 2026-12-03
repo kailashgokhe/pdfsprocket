@@ -74,7 +74,7 @@ export const compressPdf: ToolHandler = {
   descriptor: {
     id: 'compress-pdf',
     title: 'Compress PDF',
-    summary: 'Shrink a PDF for email or the web while keeping it readable.',
+    summary: 'Compress PDF online free — reduce file size for email and the web without a watermark.',
     category: 'optimize',
     minFiles: 1,
     maxFiles: 1,

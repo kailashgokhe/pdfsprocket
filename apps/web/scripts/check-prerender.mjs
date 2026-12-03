@@ -103,9 +103,10 @@ for (const path of paths) {
   assert(Boolean(root) && root.length > 800, `${path}: rendered body looks empty (${root ? root.length : 0} chars)`);
   assert(root !== null && root.includes('<h1'), `${path}: rendered body is missing an <h1>`);
 
+  const toolForPage = tools.find((tool) => '/' + tool.id === path);
   const expectedHeading = path === '/'
     ? 'Every PDF tool you need'
-    : head.title.replace(/ \| PDFSprocket$/, '');
+    : toolForPage?.title ?? head.title.replace(/ \| PDFSprocket$/, '');
   if (path !== '/') {
     assert(root !== null && root.includes(expectedHeading), `${path}: rendered body does not contain its heading "${expectedHeading}"`);
   }

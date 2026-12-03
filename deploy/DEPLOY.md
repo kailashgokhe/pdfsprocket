@@ -311,6 +311,21 @@ VPS par ye system-level hardening already applied hai:
 
 ---
 
+## 11. SEO after a content update
+
+1. Google Search Console → **URL Inspection** → important URL paste karein → **Request Indexing**.
+2. Bing Webmaster Tools → **Sitemaps** → `https://pdfsprocket.com/sitemap.xml` submit/re-submit karein.
+3. IndexNow key file repo me hai: `apps/web/public/6653137c8f3142e2a1d003eb6845ebc1.txt`. Deploy ke baad changed URLs ping karein:
+
+```bash
+curl "https://api.indexnow.org/indexnow?url=https://pdfsprocket.com/compress-pdf&key=6653137c8f3142e2a1d003eb6845ebc1&keyLocation=https://pdfsprocket.com/6653137c8f3142e2a1d003eb6845ebc1.txt"
+```
+
+4. GSC/Bing me 1–7 din baad `site:pdfsprocket.com/compress-pdf` aur **Pages/Performance** report check karein.
+5. GSC verification TXT record kabhi delete na karein.
+
+---
+
 ## File reference
 
 | File | Kaam |

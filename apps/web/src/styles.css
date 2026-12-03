@@ -332,6 +332,8 @@ button { font: inherit; cursor: pointer; }
 
 .tool-content { max-width: 760px; margin: 52px auto 0; line-height: 1.7; color: var(--text); }
 .tool-content h2 { font-size: 24px; margin: 0 0 12px; letter-spacing: -0.4px; }
+.guide h1 { font-size: 32px; margin: 0 0 16px; letter-spacing: -0.6px; }
+.guide__eyebrow { margin: 0 0 8px; color: var(--brand); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .tool-content h3 { font-size: 18px; margin: 28px 0 10px; }
 .tool-content p { color: var(--muted); }
 .tool-content ol { color: var(--muted); padding-left: 20px; }

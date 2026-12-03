@@ -42,10 +42,38 @@ export const LEGAL_SEO: Record<string, PageSeo> = {
   },
 };
 
+export const GUIDE_SEO: Record<string, PageSeo> = {
+  '/guides/compress-pdf-for-email': {
+    title: 'Compress PDF for Email: Get Under 5 MB',
+    description:
+      'Step-by-step guide to compressing a PDF for email. Learn Gmail and Outlook limits, when to split a file, and how to keep text readable.',
+    path: '/guides/compress-pdf-for-email',
+  },
+  '/guides/compress-pdf-under-1mb': {
+    title: 'Compress PDF Under 1 MB: What Works',
+    description:
+      'Practical ways to reduce a PDF under 1 MB: choose the right compression level, split pages, and avoid ruining readable text.',
+    path: '/guides/compress-pdf-under-1mb',
+  },
+};
+
+// Keep the SEO title distinct from the on-page H1 where it helps search
+// snippets, but never stuff keywords or promise a guaranteed file size.
+const TOOL_SEO_OVERRIDES: Record<string, Pick<PageSeo, 'title' | 'description'>> = {
+  'compress-pdf': {
+    title: 'Compress PDF Online Free – Reduce PDF Size',
+    description:
+      'Compress PDF online free — no sign-up, no watermark. Reduce PDF size for email and get under 1 MB when possible. Files auto-delete after two hours.',
+  },
+};
+
 export function toolSeo(tool: ToolSummary): PageSeo {
-  const description = `${tool.summary} Free, no sign-up, and files are automatically deleted after two hours.`.slice(0, 300);
+  const override = TOOL_SEO_OVERRIDES[tool.id];
+  const description =
+    override?.description ??
+    `${tool.summary} Free, no sign-up, and files are automatically deleted after two hours.`.slice(0, 300);
   return {
-    title: tool.title,
+    title: override?.title ?? tool.title,
     description,
     path: '/' + tool.id,
   };

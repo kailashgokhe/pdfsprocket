@@ -5,6 +5,7 @@ import { metaFor } from './tools.ts';
 import { ToolIcon, SprocketMark } from './components/icons.tsx';
 import { ToolView } from './components/ToolView.tsx';
 import { About, Contact, Privacy, Terms, Disclaimer } from './pages.tsx';
+import { CompressPdfForEmailGuide, CompressPdfUnder1MbGuide } from './guides.tsx';
 import { SeoForPath } from './SeoRoute.tsx';
 import { AdsenseAutoAds, ConsentBanner, AdSlot } from './components/Ads.tsx';
 import { GoogleAnalytics } from './components/Analytics.tsx';
@@ -65,6 +66,8 @@ export function App({ initialTools = [] }: { initialTools?: ToolSummary[] } = {}
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/disclaimer" element={<Disclaimer />} />
+        <Route path="/guides/compress-pdf-for-email" element={<CompressPdfForEmailGuide />} />
+        <Route path="/guides/compress-pdf-under-1mb" element={<CompressPdfUnder1MbGuide />} />
         <Route path="/:toolId" element={<ToolPage tools={tools} onBack={goHome} />} />
         <Route path="*" element={<NotFound onBack={goHome} />} />
       </Routes>
@@ -158,6 +161,14 @@ function Home({ tools, error, onSelect }: { tools: ToolSummary[]; error: string 
               </li>
             );
           })}
+        </ul>
+      </section>
+
+      <section className="popular" aria-labelledby="guides-heading">
+        <h2 id="guides-heading">PDF guides</h2>
+        <ul className="related">
+          <li><Link to="/guides/compress-pdf-for-email">Compress PDF for email</Link></li>
+          <li><Link to="/guides/compress-pdf-under-1mb">Compress PDF under 1 MB</Link></li>
         </ul>
       </section>
 

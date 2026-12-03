@@ -274,6 +274,14 @@ export function ToolView({ tool, related = [], onBack }: ToolViewProps) {
     <section className="tool-content">
       <h2>About the {tool.title} tool</h2>
       <p>{content.intro}</p>
+      {content.sections?.map((section) => (
+        <section key={section.heading}>
+          <h3>{section.heading}</h3>
+          {section.body.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+        </section>
+      ))}
       <h3>How to use {tool.title}</h3>
       <ol>
         {content.steps.map((step) => (
@@ -301,6 +309,18 @@ export function ToolView({ tool, related = [], onBack }: ToolViewProps) {
             {related.map((item) => (
               <li key={item.id}>
                 <Link to={'/' + item.id}>{item.title}</Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {content.links && content.links.length > 0 && (
+        <>
+          <h3>Helpful guides</h3>
+          <ul className="related">
+            {content.links.map((item) => (
+              <li key={item.to}>
+                <Link to={item.to}>{item.label}</Link>
               </li>
             ))}
           </ul>

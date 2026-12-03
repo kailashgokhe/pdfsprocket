@@ -1,7 +1,9 @@
 export interface ToolContent {
   intro: string;
+  sections?: { heading: string; body: string[] }[];
   steps: string[];
   faqs: { q: string; a: string }[];
+  links?: { label: string; to: string }[];
   related: string[];
 }
 
@@ -112,11 +114,56 @@ const CONTENT: Record<string, Omit<ToolContent, 'related'>> = {
     ],
   },
   'compress-pdf': {
-    intro: 'Compress PDF shrinks files for email and the web while keeping them readable. It reduces embedded image weight and redundant data so uploads stay under size limits.',
-    steps: ['Upload a PDF.', 'Choose the compression level.', 'Download the smaller PDF.'],
+    intro:
+      'Compress PDF shrinks a PDF for email, upload forms and the web while keeping the document readable. It re-encodes heavy images, removes redundant data and never returns a file larger than the original. No account or watermark is needed.',
+    sections: [
+      {
+        heading: 'When a smaller PDF helps',
+        body: [
+          'Email providers and upload portals often cap attachments. Gmail allows up to 25 MB, Outlook commonly stops around 20 MB, and many job, visa and government portals accept only 2–5 MB. Compressing first avoids failed uploads and slow sharing.',
+          'It is also useful for lecture notes, scanned contracts, brochures and image-heavy reports. Text-only PDFs are already compact, so the saving there is usually small.',
+        ],
+      },
+      {
+        heading: 'How compression works',
+        body: [
+          'Compression re-encodes embedded images, downsamples oversized photos and removes unused objects. Text and vector lines stay sharp; the biggest savings come from scans and photo-heavy pages.',
+          'Choose Recommended for everyday email, Extreme for the smallest possible file, or High quality when print detail matters. If a file is already optimized, the tool keeps the original rather than making it larger.',
+        ],
+      },
+      {
+        heading: 'Get under 1 MB or 5 MB',
+        body: [
+          'There is no fixed guarantee: a 40-page scan may never fit under 1 MB without becoming unreadable. Start with Extreme, check the result, and if it is still too large, split the PDF into smaller sections and compress each part.',
+          'For email, aim for 5–20 MB depending on the provider. For forms that demand 1–2 MB, reduce the page count or use a text-based PDF rather than a photo scan.',
+        ],
+      },
+      {
+        heading: 'Privacy and cleanup',
+        body: [
+          'Uploads are processed in an isolated workspace and deleted automatically within two hours. No account is required, and the output never carries a PDFSprocket watermark. Avoid uploading documents you are not allowed to share.',
+        ],
+      },
+    ],
+    steps: [
+      'Upload a PDF, or drop it into the box.',
+      'Pick Extreme, Recommended or High quality.',
+      'Optionally rename the output file.',
+      'Download the smaller PDF and check the result.',
+    ],
     faqs: [
-      { q: 'How much smaller will it get?', a: 'Results depend on the original; image-heavy files usually shrink the most.' },
-      { q: 'Will text stay sharp?', a: 'Text is preserved; compression mainly targets images and metadata.' },
+      { q: 'Is Compress PDF free?', a: 'Yes. The tool is free, needs no account and adds no watermark. Files are removed automatically after two hours.' },
+      { q: 'Will compression reduce quality?', a: 'Text and vector lines stay sharp. Photos in scanned PDFs may lose some detail, especially at Extreme; choose High quality for print work.' },
+      { q: 'Can I compress a PDF to under 1 MB?', a: 'Sometimes. It depends on page count and images. Try Extreme first; if the file is still too large, split it and compress each part.' },
+      { q: 'Does it work on scanned PDFs?', a: 'Yes. Scanned and photo-heavy PDFs usually shrink the most because their images can be downsampled and re-encoded.' },
+      { q: 'Why did my file not get smaller?', a: 'Some PDFs are already optimized or contain mostly text. In that case the output may be almost the same size; the tool never returns a larger file.' },
+      { q: 'Can I compress a password-protected PDF?', a: 'Remove the password first with Unlock PDF, then compress the unlocked copy. Encrypted files cannot be processed directly.' },
+      { q: 'How long are my files stored?', a: 'Uploads and results are deleted automatically within two hours. We do not keep permanent copies or require an account.' },
+      { q: 'Which compression level should I choose?', a: 'Use Recommended for email and general sharing, Extreme for the smallest size, and High quality when images need to stay crisp.' },
+    ],
+    links: [
+      { label: 'Compress a PDF for email', to: '/guides/compress-pdf-for-email' },
+      { label: 'Compress a PDF under 1 MB', to: '/guides/compress-pdf-under-1mb' },
     ],
   },
   'repair-pdf': {

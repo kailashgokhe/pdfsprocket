@@ -97,6 +97,8 @@ export async function buildServer() {
       'privacy',
       'terms',
       'disclaimer',
+      'guides/compress-pdf-for-email',
+      'guides/compress-pdf-under-1mb',
       ...registry
         .list()
         .filter((t) => availability[t.descriptor.id] !== false)

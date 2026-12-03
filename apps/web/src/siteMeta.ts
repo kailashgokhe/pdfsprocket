@@ -1,9 +1,10 @@
-import { HOME_SEO, LEGAL_SEO, toolSeo, type PageSeo } from './seoContent.ts';
+import { HOME_SEO, LEGAL_SEO, GUIDE_SEO, toolSeo, type PageSeo } from './seoContent.ts';
 import { SITE_ORIGIN, SITE_NAME } from './siteOrigin.ts';
 import { contentFor } from './toolContent.ts';
 import type { ToolSummary } from './api.ts';
 
 export const LEGAL_PATHS = Object.keys(LEGAL_SEO);
+export const GUIDE_PATHS = Object.keys(GUIDE_SEO);
 
 export function canonicalForPath(path: string): string {
   const clean = path === '/' ? '/' : '/' + path.replace(/^\/+/, '').replace(/\/+$/, '');
@@ -13,6 +14,8 @@ export function canonicalForPath(path: string): string {
 export function seoForPath(path: string, tool?: ToolSummary): PageSeo {
   if (path === '/') return HOME_SEO;
   if (tool) return toolSeo(tool);
+  const guide = GUIDE_SEO[path];
+  if (guide) return guide;
   const legal = LEGAL_SEO[path];
   if (legal) return legal;
   return {
@@ -71,7 +74,7 @@ export function jsonLdForPath(path: string, tool?: ToolSummary): Record<string, 
   } else {
     graph.push({
       '@type': 'WebPage',
-      name: LEGAL_SEO[path]?.title ?? SITE_NAME,
+      name: GUIDE_SEO[path]?.title ?? LEGAL_SEO[path]?.title ?? SITE_NAME,
       url: canonicalForPath(path),
       publisher: org,
     });
@@ -85,11 +88,11 @@ export function toolForPath(path: string, tools: ToolSummary[]): ToolSummary | u
 }
 
 export function publicPaths(tools: ToolSummary[]): string[] {
-  return ['/', ...LEGAL_PATHS, ...tools.map((tool) => '/' + tool.id)];
+  return ['/', ...LEGAL_PATHS, ...GUIDE_PATHS, ...tools.map((tool) => '/' + tool.id)];
 }
 
 export function isPublicPath(path: string, tools: ToolSummary[]): boolean {
   if (path === '/') return true;
-  if (LEGAL_SEO[path]) return true;
+  if (GUIDE_SEO[path] || LEGAL_SEO[path]) return true;
   return tools.some((tool) => '/' + tool.id === path);
 }
