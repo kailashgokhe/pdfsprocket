@@ -71,10 +71,31 @@ export function jsonLdForPath(path: string, tool?: ToolSummary): Record<string, 
         })),
       });
     }
+  } else if (GUIDE_SEO[path]) {
+    const guide = GUIDE_SEO[path];
+    graph.push({
+      '@type': 'Article',
+      headline: guide.title,
+      description: guide.description,
+      url: canonicalForPath(path),
+      mainEntityOfPage: canonicalForPath(path),
+      datePublished: '2026-12-03',
+      dateModified: '2026-12-03',
+      author: org,
+      publisher: org,
+      isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: SITE_ORIGIN + '/' },
+    });
+    graph.push({
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_ORIGIN + '/' },
+        { '@type': 'ListItem', position: 2, name: guide.title, item: canonicalForPath(path) },
+      ],
+    });
   } else {
     graph.push({
       '@type': 'WebPage',
-      name: GUIDE_SEO[path]?.title ?? LEGAL_SEO[path]?.title ?? SITE_NAME,
+      name: LEGAL_SEO[path]?.title ?? SITE_NAME,
       url: canonicalForPath(path),
       publisher: org,
     });

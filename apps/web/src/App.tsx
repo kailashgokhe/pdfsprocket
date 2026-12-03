@@ -85,6 +85,8 @@ export function App({ initialTools = [] }: { initialTools?: ToolSummary[] } = {}
           <nav className="footer__nav" aria-label="Footer">
             <Link to="/about">About</Link>
             <Link to="/contact">Contact</Link>
+            <Link to="/guides/compress-pdf-for-email">Compress PDF for email</Link>
+            <Link to="/guides/compress-pdf-under-1mb">Compress PDF under 1 MB</Link>
             <Link to="/privacy">Privacy Policy</Link>
             <Link to="/terms">Terms of Service</Link>
             <Link to="/disclaimer">Disclaimer</Link>

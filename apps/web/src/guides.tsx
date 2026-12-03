@@ -1,8 +1,20 @@
 import { Link } from 'react-router';
 
+function GuideBreadcrumb({ title }: { title: string }) {
+  return (
+    <nav className="breadcrumb" aria-label="Breadcrumb">
+      <ol>
+        <li><Link to="/">Home</Link></li>
+        <li aria-current="page">{title}</li>
+      </ol>
+    </nav>
+  );
+}
+
 export function CompressPdfForEmailGuide() {
   return (
     <article className="tool-content guide">
+      <GuideBreadcrumb title="Compress PDF for Email" />
       <p className="guide__eyebrow">PDF guide</p>
       <h1>Compress PDF for Email: Get Under 5 MB</h1>
       <p>
@@ -66,6 +78,7 @@ export function CompressPdfForEmailGuide() {
 export function CompressPdfUnder1MbGuide() {
   return (
     <article className="tool-content guide">
+      <GuideBreadcrumb title="Compress PDF Under 1 MB" />
       <p className="guide__eyebrow">PDF guide</p>
       <h1>Compress PDF Under 1 MB: What Works</h1>
       <p>
