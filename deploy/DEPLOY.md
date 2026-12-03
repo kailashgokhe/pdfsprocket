@@ -134,6 +134,10 @@ cat > .env <<'EOF'
 # AI tools tabhi dikhenge jab real key hogi. Abhi empty rakho.
 PDFSPROCKET_AI_KEY=
 
+# Private traffic dashboard (/stats). Isko khaali chhodo to analytics off rahega.
+# Generate karo: openssl rand -hex 32
+PDFSPROCKET_ANALYTICS_TOKEN=
+
 # Baad me jab accounts ready hon, uncomment karke real values daalo:
 # VITE_ADSENSE_PUBLISHER_ID=pub-################
 # VITE_ADSENSE_SLOT_ID=1234567890
@@ -250,12 +254,36 @@ cd deploy && docker compose up -d --build
 | `VITE_ADSENSE_PUBLISHER_ID`, `VITE_ADSENSE_SLOT_ID` | Consent-gated ads. Real approved IDs hi daalo. |
 | `VITE_GA_MEASUREMENT_ID` | GA4 (`G-…`), consent-gated. |
 | `PDFSPROCKET_ADSENSE_PUBLISHER_ID` | Server-side `/ads.txt`. |
+| `PDFSPROCKET_ANALYTICS_TOKEN` | First-party analytics + private `/stats` dashboard enable karta hai. `openssl rand -hex 32`. Empty = off. |
+| `PDFSPROCKET_ANALYTICS_DIR` | Monthly `.jsonl` analytics files ki directory (default `/data/analytics`, named volume me persist). |
 | `JOB_CONCURRENCY` | Parallel jobs (default `4`). |
 | `PDFSPROCKET_RATE_MAX`, `PDFSPROCKET_RATE_WINDOW_MS` | Per-IP rate limit (default `120/hour`). |
 
 Secret sirf `deploy/.env` me. `VITE_*` public bundle me chale jate hain — unme kabhi API key mat daalo.
 
 `html-to-pdf` production image me **intentionally unavailable** hai (Chromium/Puppeteer nahi hai). Ye expected hai — site us tool ko disabled dikhaega.
+
+### Private traffic stats (`/stats`)
+
+Site apna khud ka **cookieless, first-party** analytics use karti hai — koi Google Analytics, koi cookie, koi third-party script nahi. Raw IP/user-agent disk par kabhi nahi likhe jate; sirf ek daily anonymous visitor hash banta hai.
+
+VPS par token banao aur `.env` me daalo (token chat me mat bhejo):
+
+```bash
+cd ~/pdfsprocket/deploy
+TOKEN=$(openssl rand -hex 32)
+echo "PDFSPROCKET_ANALYTICS_TOKEN=$TOKEN" >> .env
+docker compose up -d --build
+docker compose exec web ls -la /data/analytics   # naya volume mount check
+```
+
+Phir `https://pdfsprocket.com/stats` kholo aur wahi token paste karo. Dashboard me:
+
+- **Page views / unique visitors / views per day** (7, 30, 90 ya 365 din)
+- **Top pages** — kaunse tool/guide sabse zyada khul rahe hain
+- **Where visitors came from** — Google, direct, etc. (referrer host)
+
+`/stats` `noindex, nofollow` hai aur `robots.txt` me `Disallow: /stats` hai, isliye Google ise index nahi karega. Analytics files `pdfsprocket-analytics` named volume me rehti hain, container rebuild par bhi safe.
 
 ---
 

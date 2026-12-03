@@ -1,6 +1,7 @@
 import Fastify from 'fastify';
 import multipart from '@fastify/multipart';
 import fastifyStatic from '@fastify/static';
+import { timingSafeEqual } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -17,6 +18,7 @@ import { availabilityFor, probeAvailabilityDeps } from './tools/availability.js'
 import { LIMITS, parseOptions } from './http/request.js';
 import { createRateLimiter } from './http/rateLimit.js';
 import { errorHandler } from './http/errors.js';
+import { createAnalyticsStore, normalizePath } from './analytics/store.js';
 
 const PORT = Number(process.env.PORT ?? 8080);
 const HOST = process.env.HOST ?? '0.0.0.0';
@@ -27,6 +29,31 @@ const ADSENSE_PUBLISHER_ID = (process.env.PDFSPROCKET_ADSENSE_PUBLISHER_ID ?? ''
 // X-Forwarded-For. Keep it false (safe default) when the API is exposed
 // directly, otherwise clients can spoof the header. See the deploy notes.
 const TRUST_PROXY = /^(1|true|yes)$/i.test((process.env.PDFSPROCKET_TRUST_PROXY ?? '').trim());
+
+// First-party, cookieless pageview analytics. Disabled unless a token is set;
+// the token is also the only credential that can read the summary.
+const ANALYTICS_TOKEN = (process.env.PDFSPROCKET_ANALYTICS_TOKEN ?? '').trim();
+const ANALYTICS_DIR =
+  (process.env.PDFSPROCKET_ANALYTICS_DIR ?? '').trim() ||
+  join(process.env.PDFSPROCKET_WORKSPACE ?? '/data/jobs', '..', 'analytics');
+
+function analyticsOriginAllowed(origin: string | undefined): boolean {
+  if (!origin) return true; // same-origin beacons may omit Origin; other checks still apply
+  try {
+    const parsed = new URL(origin);
+    if (parsed.host === new URL(SITE_ORIGIN).host) return true;
+    return parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1';
+  } catch {
+    return false;
+  }
+}
+
+function tokenMatches(provided: string, expected: string): boolean {
+  const a = Buffer.from(provided, 'utf8');
+  const b = Buffer.from(expected, 'utf8');
+  if (a.length !== b.length) return false;
+  return timingSafeEqual(a, b);
+}
 
 const here = dirname(fileURLToPath(import.meta.url));
 // apps/api/dist -> apps/web/dist (built production frontend)
@@ -54,6 +81,10 @@ export async function buildServer() {
     max: Number(process.env.PDFSPROCKET_RATE_MAX ?? 120),
     windowMs: Number(process.env.PDFSPROCKET_RATE_WINDOW_MS ?? 60 * 60 * 1000),
   });
+  const analytics = ANALYTICS_TOKEN ? createAnalyticsStore({ dir: ANALYTICS_DIR, secret: ANALYTICS_TOKEN }) : null;
+  // Analytics beacons are cheap; keep a high ceiling so normal browsing is never
+  // limited, but a runaway script cannot fill the disk.
+  const analyticsLimiter = createRateLimiter({ max: 1200, windowMs: 60 * 60 * 1000 });
 
   // Deployment / proxy assumptions (do NOT change without updating this note):
   // `trustProxy` follows the PDFSPROCKET_TRUST_PROXY env flag. It is off by
@@ -83,9 +114,62 @@ export async function buildServer() {
 
   app.get('/health', async () => ({ status: 'ok', uptime: process.uptime() }));
 
+  // Cookieless pageview beacon. Always returns 204 so a blocked or disabled
+  // tracker can never surface an error to the visitor.
+  app.post('/api/analytics/collect', async (request, reply) => {
+    reply.header('cache-control', 'no-store');
+    if (!analytics) return reply.status(204).send();
+    if (!analyticsOriginAllowed(request.headers.origin)) return reply.status(403).send();
+
+    const limit = analyticsLimiter.check(request.ip);
+    if (!limit.allowed) return reply.status(204).send();
+
+    const body = request.body;
+    if (typeof body !== 'object' || body === null || Array.isArray(body)) {
+      return reply.status(400).send({ error: { code: 'BAD_REQUEST', message: 'Expected a JSON object.' } });
+    }
+
+    const payload = body as { path?: unknown; referrer?: unknown };
+    if (!normalizePath(payload.path)) {
+      return reply.status(400).send({ error: { code: 'BAD_REQUEST', message: 'Invalid page path.' } });
+    }
+
+    await analytics.collect({
+      path: payload.path,
+      referrer: payload.referrer,
+      ip: request.ip,
+      userAgent: request.headers['user-agent'] ?? '',
+    });
+    return reply.status(204).send();
+  });
+
+  // Private summary. Protected by the server-only analytics token.
+  app.get('/api/analytics/summary', async (request, reply) => {
+    reply.header('cache-control', 'no-store');
+    if (!analytics) {
+      return reply.status(404).send({ error: { code: 'NOT_FOUND', message: 'Analytics is not configured.' } });
+    }
+
+    const authorization = request.headers.authorization ?? '';
+    const token = authorization.startsWith('Bearer ') ? authorization.slice(7).trim() : '';
+    if (!tokenMatches(token, ANALYTICS_TOKEN)) {
+      return reply.status(401).send({ error: { code: 'UNAUTHORIZED', message: 'A valid analytics token is required.' } });
+    }
+
+    const days = Number((request.query as { days?: string }).days ?? '7');
+    return analytics.summary(days);
+  });
+
   app.get('/robots.txt', async (_r, rep) => {
     rep.header('content-type', 'text/plain');
-    return rep.send(['User-agent: *', 'Allow: /', 'Disallow: /api/', 'Sitemap: ' + SITE_ORIGIN + '/sitemap.xml', ''].join('\n'));
+    return rep.send([
+      'User-agent: *',
+      'Allow: /',
+      'Disallow: /api/',
+      'Disallow: /stats',
+      'Sitemap: ' + SITE_ORIGIN + '/sitemap.xml',
+      '',
+    ].join('\n'));
   });
 
   app.get('/sitemap.xml', async (_r, rep) => {

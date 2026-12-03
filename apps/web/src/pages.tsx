@@ -103,11 +103,17 @@ export function Privacy() {
 
       <h2>Analytics and advertising</h2>
       <p>
-        When configured, this site can use Google Analytics (with IP anonymisation) and Google
-        AdSense to measure traffic and display ads. These scripts load <strong>only after you accept
-        the cookie notice</strong>. If you decline, they are not loaded. Your choice is stored in
-        your browser's local storage (key <code>pdfsprocket.consent</code>); it is not a cookie and
-        it is not sent to us.
+        For basic traffic numbers this site uses a small <strong>first-party, cookieless</strong>
+        analytics counter. It records the page path and the site you arrived from, and keeps an
+        anonymous daily visitor hash made from your IP address, browser user agent and the date. The
+        raw IP address and user agent are never written to disk, no cookies or local storage are
+        used for tracking, and nothing is shared with a third party.
+      </p>
+      <p>
+        If Google Analytics or Google AdSense are enabled (for example, in future), those scripts
+        load <strong>only after you accept the cookie notice</strong>. If you decline, they are not
+        loaded. Your choice is stored in your browser's local storage (key
+        <code>pdfsprocket.consent</code>); it is not a cookie and it is not sent to us.
       </p>
       <p>
         Files you upload are never used for advertising and are not shared with advertisers or

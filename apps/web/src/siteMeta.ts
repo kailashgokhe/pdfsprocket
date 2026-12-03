@@ -5,6 +5,7 @@ import type { ToolSummary } from './api.ts';
 
 export const LEGAL_PATHS = Object.keys(LEGAL_SEO);
 export const GUIDE_PATHS = Object.keys(GUIDE_SEO);
+export const STATS_PATH = '/stats';
 
 export function canonicalForPath(path: string): string {
   const clean = path === '/' ? '/' : '/' + path.replace(/^\/+/, '').replace(/\/+$/, '');
@@ -13,6 +14,14 @@ export function canonicalForPath(path: string): string {
 
 export function seoForPath(path: string, tool?: ToolSummary): PageSeo {
   if (path === '/') return HOME_SEO;
+  if (path === STATS_PATH) {
+    return {
+      title: 'Traffic stats',
+      description: 'Private, cookieless traffic dashboard for PDFSprocket.',
+      path,
+      robots: 'noindex, nofollow',
+    };
+  }
   if (tool) return toolSeo(tool);
   const guide = GUIDE_SEO[path];
   if (guide) return guide;
@@ -109,11 +118,12 @@ export function toolForPath(path: string, tools: ToolSummary[]): ToolSummary | u
 }
 
 export function publicPaths(tools: ToolSummary[]): string[] {
-  return ['/', ...LEGAL_PATHS, ...GUIDE_PATHS, ...tools.map((tool) => '/' + tool.id)];
+  return ['/', ...LEGAL_PATHS, ...GUIDE_PATHS, STATS_PATH, ...tools.map((tool) => '/' + tool.id)];
 }
 
 export function isPublicPath(path: string, tools: ToolSummary[]): boolean {
   if (path === '/') return true;
+  if (path === STATS_PATH) return true;
   if (GUIDE_SEO[path] || LEGAL_SEO[path]) return true;
   return tools.some((tool) => '/' + tool.id === path);
 }

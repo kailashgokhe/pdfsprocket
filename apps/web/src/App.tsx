@@ -6,6 +6,8 @@ import { ToolIcon, SprocketMark } from './components/icons.tsx';
 import { ToolView } from './components/ToolView.tsx';
 import { About, Contact, Privacy, Terms, Disclaimer } from './pages.tsx';
 import { CompressPdfForEmailGuide, CompressPdfUnder1MbGuide } from './guides.tsx';
+import { StatsPage } from './StatsPage.tsx';
+import { trackPageview } from './analytics.ts';
 import { SeoForPath } from './SeoRoute.tsx';
 import { AdsenseAutoAds, ConsentBanner, AdSlot } from './components/Ads.tsx';
 import { GoogleAnalytics } from './components/Analytics.tsx';
@@ -44,6 +46,7 @@ export function App({ initialTools = [] }: { initialTools?: ToolSummary[] } = {}
     <div className="page">
       <SeoForPath path={location.pathname} tool={currentTool} />
       <ScrollManager />
+      <Pageviews />
       <AdsenseAutoAds />
       <GoogleAnalytics />
       <header className="topbar">
@@ -68,6 +71,7 @@ export function App({ initialTools = [] }: { initialTools?: ToolSummary[] } = {}
         <Route path="/disclaimer" element={<Disclaimer />} />
         <Route path="/guides/compress-pdf-for-email" element={<CompressPdfForEmailGuide />} />
         <Route path="/guides/compress-pdf-under-1mb" element={<CompressPdfUnder1MbGuide />} />
+        <Route path="/stats" element={<StatsPage />} />
         <Route path="/:toolId" element={<ToolPage tools={tools} onBack={goHome} />} />
         <Route path="*" element={<NotFound onBack={goHome} />} />
       </Routes>
@@ -237,6 +241,17 @@ function ScrollManager() {
     window.scrollTo(0, 0);
     root.style.scrollBehavior = previous;
   }, [pathname, hash]);
+
+  return null;
+}
+
+/** Sends one anonymous cookieless pageview on every client-side navigation. */
+function Pageviews() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    trackPageview(pathname);
+  }, [pathname]);
 
   return null;
 }

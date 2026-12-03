@@ -55,8 +55,12 @@ services:
       PDFSPROCKET_AI_BASE_URL: ${PDFSPROCKET_AI_BASE_URL:-}
       PDFSPROCKET_AI_KEY: ${PDFSPROCKET_AI_KEY:-}
       PDFSPROCKET_AI_MODEL: ${PDFSPROCKET_AI_MODEL:-gpt-4o-mini}
+      # First-party, cookieless analytics. Secret stays server-side.
+      PDFSPROCKET_ANALYTICS_TOKEN: ${PDFSPROCKET_ANALYTICS_TOKEN:-}
+      PDFSPROCKET_ANALYTICS_DIR: ${PDFSPROCKET_ANALYTICS_DIR:-/data/analytics}
     volumes:
       - pdfsprocket-data:/data/jobs
+      - pdfsprocket-analytics:/data/analytics
     expose:
       - "8080"
     healthcheck:
@@ -89,5 +93,6 @@ services:
 
 volumes:
   pdfsprocket-data:
+  pdfsprocket-analytics:
   caddy-data:
   caddy-config:

@@ -66,6 +66,8 @@ Copy `.env.example` to `.env` and fill in real values. The important ones:
 | `PDFSPROCKET_WORKSPACE` | Absolute writable dir for job files (default `<cwd>/runtime/jobs`). |
 | `PDFSPROCKET_RATE_MAX`, `PDFSPROCKET_RATE_WINDOW_MS` | Per-IP job-creation limit (default 120/hour). |
 | `PDFSPROCKET_TRUST_PROXY` | `true` behind a trusted reverse proxy so rate limiting sees real client IPs. |
+| `PDFSPROCKET_ANALYTICS_TOKEN` | Server-only secret that turns on first-party cookieless pageviews and the private `/stats` dashboard. Empty = analytics off. |
+| `PDFSPROCKET_ANALYTICS_DIR` | Directory for monthly analytics `.jsonl` files (default `../analytics` next to the job workspace). |
 | `PDFSPROCKET_ADSENSE_PUBLISHER_ID` | Server-side `pub-…` id, powers `/ads.txt` (404 when unset). |
 | `VITE_ADSENSE_PUBLISHER_ID`, `VITE_ADSENSE_SLOT_ID`, `VITE_GA_MEASUREMENT_ID` | Public ad/analytics ids; all consent-gated, ads/GA stay off until set **and** accepted. |
 | `VITE_CONTACT_EMAIL` | Public contact email shown on `/contact`; empty uses the built-in default address. |
