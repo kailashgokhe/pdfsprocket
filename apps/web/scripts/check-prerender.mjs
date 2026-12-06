@@ -19,11 +19,24 @@ async function loadTools() {
   const registryPath = resolve(webRoot, '..', 'api', 'dist', 'tools', 'index.js');
   if (existsSync(registryPath)) {
     const mod = await import(pathToFileURL(registryPath).href);
-    return mod.buildRegistry().list().map(({ descriptor }) => ({
+    const registry = mod.buildRegistry();
+    const ids = registry.list().map(({ descriptor }) => descriptor.id);
+
+    // Match prerender.mjs: probe optional dependencies so availability and
+    // resulting SEO/schema are identical to the generated HTML.
+    let availability = {};
+    const availabilityPath = resolve(webRoot, '..', 'api', 'dist', 'tools', 'availability.js');
+    if (existsSync(availabilityPath)) {
+      const avail = await import(pathToFileURL(availabilityPath).href);
+      availability = avail.availabilityFor(ids, await avail.probeAvailabilityDeps());
+    }
+
+    return registry.list().map(({ descriptor }) => ({
       id: descriptor.id,
       title: descriptor.title,
       summary: descriptor.summary,
       category: descriptor.category,
+      available: availability[descriptor.id] ?? true,
       limits: { minFiles: descriptor.minFiles, maxFiles: descriptor.maxFiles, maxBytesPerFile: descriptor.maxBytesPerFile },
     }));
   }
@@ -78,6 +91,7 @@ const originValue = origin();
 const paths = routes(tools);
 
 const titles = new Map();
+const descriptions = new Map();
 const bodys = new Map();
 
 for (const path of paths) {
@@ -96,12 +110,21 @@ for (const path of paths) {
   assert(html.includes('name="description"'), `${path}: missing meta description`);
   assert(html.includes(`name="robots" content="${head.robots}"`), `${path}: robots meta mismatch`);
   assert(html.includes('application/ld+json'), `${path}: missing JSON-LD`);
+  assert(
+    (html.match(/<script type="application\/ld\+json"/g) ?? []).length === 1,
+    `${path}: expected exactly one JSON-LD script block`,
+  );
+  assert(html.includes('id="pdfsprocket-jsonld"'), `${path}: JSON-LD block must be updatable by the client`);
   assert(html.includes('id="pdfsprocket-tools"'), `${path}: missing embedded tools JSON`);
   assert(html.includes('type="module"'), `${path}: missing client module script`);
 
   const root = rootHtml(html);
   assert(Boolean(root) && root.length > 800, `${path}: rendered body looks empty (${root ? root.length : 0} chars)`);
   assert(root !== null && root.includes('<h1'), `${path}: rendered body is missing an <h1>`);
+  assert(
+    root !== null && (root.match(/<h1\b/g) ?? []).length === 1,
+    `${path}: rendered body must contain exactly one <h1>`,
+  );
 
   const toolForPage = tools.find((tool) => '/' + tool.id === path);
   const expectedHeading = path === '/'
@@ -122,15 +145,32 @@ for (const path of paths) {
     assert(false, `${path}: embedded tools JSON does not parse`);
   }
 
-  const ldJson = extract(html, /<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  const ldJson = extract(html, /<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/);
+  let ldData = null;
   try {
-    JSON.parse(ldJson ?? 'null');
+    ldData = JSON.parse(ldJson ?? 'null');
   } catch {
     assert(false, `${path}: JSON-LD does not parse`);
   }
 
+  if (toolForPage?.available === false) {
+    assert(head.robots.includes('noindex'), `${path}: unavailable tool must not be indexable`);
+    const schemaText = JSON.stringify(ldData);
+    assert(!schemaText.includes('"SoftwareApplication"'), `${path}: unavailable tool must not emit SoftwareApplication schema`);
+    assert(!schemaText.includes('"Offer"'), `${path}: unavailable tool must not emit an Offer claim`);
+    assert(!schemaText.includes('"FAQPage"'), `${path}: unavailable tool must not emit FAQPage schema`);
+    assert(schemaText.includes('"WebPage"'), `${path}: unavailable tool must keep WebPage schema`);
+    assert(schemaText.includes('"BreadcrumbList"'), `${path}: unavailable tool must keep BreadcrumbList schema`);
+  }
+
   assert(!titles.has(head.title) || titles.get(head.title) === path, `${path}: duplicate <title> also used by ${titles.get(head.title)}`);
   titles.set(head.title, path);
+
+  assert(
+    !descriptions.has(head.description) || descriptions.get(head.description) === path,
+    `${path}: duplicate meta description also used by ${descriptions.get(head.description)}`,
+  );
+  descriptions.set(head.description, path);
 
   if (root) {
     const fingerprint = hash(root);
@@ -146,6 +186,13 @@ if (existsSync(notFoundFile)) {
   const html = readFileSync(notFoundFile, 'utf8');
   assert(html.includes('name="robots" content="noindex, follow"'), '404.html: must be noindex');
   assert(!html.includes('id="root"></div>'), '404.html: rendered body is empty');
+  assert(
+    html.includes(`rel="canonical" href="${originValue}/404"`),
+    '404.html: canonical must point at /404, not the homepage',
+  );
+  assert(!html.includes(`rel="canonical" href="${originValue}/"`), '404.html: must not canonicalise to the homepage');
+  assert(html.includes('href="/compress-pdf"'), '404.html: missing helpful tool links');
+  assert(html.includes('href="/#tools"'), '404.html: missing all-tools link');
 }
 
 // Production builds must not ship source maps: they expose the full original

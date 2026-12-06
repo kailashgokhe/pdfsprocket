@@ -1,16 +1,17 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Routes, Route, Link, useNavigate, useLocation, useParams } from 'react-router';
 import { fetchTools, type ToolSummary } from './api.ts';
 import { metaFor } from './tools.ts';
 import { ToolIcon, SprocketMark } from './components/icons.tsx';
 import { ToolView } from './components/ToolView.tsx';
-import { About, Contact, Privacy, Terms, Disclaimer } from './pages.tsx';
-import { CompressPdfForEmailGuide, CompressPdfUnder1MbGuide } from './guides.tsx';
+import { About, Contact, Privacy, Terms, Disclaimer, CookiePolicy } from './pages.tsx';
+import { CompressPdfForEmailGuide, CompressPdfUnder1MbGuide, JpgToPdfGuide, MergePdfGuide, SplitPdfGuide } from './guides.tsx';
 import { StatsPage } from './StatsPage.tsx';
 import { trackPageview } from './analytics.ts';
 import { SeoForPath } from './SeoRoute.tsx';
-import { AdsenseAutoAds, ConsentBanner, AdSlot } from './components/Ads.tsx';
+import { AdsenseAutoAds, ConsentBanner, AdSlot, CookieSettingsButton } from './components/Ads.tsx';
 import { GoogleAnalytics } from './components/Analytics.tsx';
+import { ScrollReveal } from './components/ScrollReveal.tsx';
 
 const POPULAR_IDS = ['merge-pdf', 'compress-pdf', 'pdf-to-jpg', 'jpg-to-pdf', 'split-pdf', 'image-compressor'];
 
@@ -34,10 +35,6 @@ export function App({ initialTools = [] }: { initialTools?: ToolSummary[] } = {}
       });
   }, [initialTools.length]);
 
-  const handleToolSelect = (tool: ToolSummary) => {
-    navigate('/' + tool.id);
-  };
-
   const goHome = () => {
     navigate('/');
   };
@@ -46,6 +43,7 @@ export function App({ initialTools = [] }: { initialTools?: ToolSummary[] } = {}
     <div className="page">
       <SeoForPath path={location.pathname} tool={currentTool} />
       <ScrollManager />
+      <ScrollReveal routeKey={location.pathname} />
       <Pageviews />
       <AdsenseAutoAds />
       <GoogleAnalytics />
@@ -62,22 +60,28 @@ export function App({ initialTools = [] }: { initialTools?: ToolSummary[] } = {}
         </nav>
       </header>
 
-      <Routes>
-        <Route path="/" element={<Home tools={tools} error={error} onSelect={handleToolSelect} />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/contact" element={<Contact />} />
-        <Route path="/privacy" element={<Privacy />} />
-        <Route path="/terms" element={<Terms />} />
-        <Route path="/disclaimer" element={<Disclaimer />} />
-        <Route path="/guides/compress-pdf-for-email" element={<CompressPdfForEmailGuide />} />
-        <Route path="/guides/compress-pdf-under-1mb" element={<CompressPdfUnder1MbGuide />} />
-        <Route path="/stats" element={<StatsPage />} />
-        <Route path="/:toolId" element={<ToolPage tools={tools} onBack={goHome} />} />
-        <Route path="*" element={<NotFound onBack={goHome} />} />
-      </Routes>
+      <main>
+        <Routes>
+          <Route path="/" element={<Home tools={tools} error={error} />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/cookies" element={<CookiePolicy />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/disclaimer" element={<Disclaimer />} />
+          <Route path="/guides/compress-pdf-for-email" element={<CompressPdfForEmailGuide />} />
+          <Route path="/guides/compress-pdf-under-1mb" element={<CompressPdfUnder1MbGuide />} />
+          <Route path="/guides/merge-pdf-files" element={<MergePdfGuide />} />
+          <Route path="/guides/split-pdf-pages" element={<SplitPdfGuide />} />
+          <Route path="/guides/jpg-to-pdf" element={<JpgToPdfGuide />} />
+          <Route path="/stats" element={<StatsPage />} />
+          <Route path="/:toolId" element={<ToolPage tools={tools} onBack={goHome} />} />
+          <Route path="*" element={<NotFound onBack={goHome} />} />
+        </Routes>
+      </main>
 
       <footer className="footer">
-        <div className="footer__inner">
+        <div className="footer__inner" data-reveal>
           <div className="footer__brand">
             <SprocketMark />
             <span>PDFSprocket</span>
@@ -92,9 +96,11 @@ export function App({ initialTools = [] }: { initialTools?: ToolSummary[] } = {}
             <Link to="/guides/compress-pdf-for-email">Compress PDF for email</Link>
             <Link to="/guides/compress-pdf-under-1mb">Compress PDF under 1 MB</Link>
             <Link to="/privacy">Privacy Policy</Link>
+            <Link to="/cookies">Cookie Policy</Link>
             <Link to="/terms">Terms of Service</Link>
             <Link to="/disclaimer">Disclaimer</Link>
           </nav>
+          <CookieSettingsButton />
           <p className="footer__copy" suppressHydrationWarning>© {new Date().getFullYear()} PDFSprocket. All rights reserved.</p>
         </div>
       </footer>
@@ -103,8 +109,13 @@ export function App({ initialTools = [] }: { initialTools?: ToolSummary[] } = {}
   );
 }
 
-function Home({ tools, error, onSelect }: { tools: ToolSummary[]; error: string | null; onSelect: (t: ToolSummary) => void }) {
+function Home({ tools, error }: { tools: ToolSummary[]; error: string | null }) {
   const [query, setQuery] = useState('');
+  const searchRef = useRef<HTMLInputElement>(null);
+  const clearSearch = () => {
+    setQuery('');
+    searchRef.current?.focus();
+  };
   // Show every tool. Ones this server cannot run yet are marked unavailable
   // and open a page that explains why. AI tools are hidden entirely until an
   // AI provider is configured, so they never sit in the grid looking broken.
@@ -113,6 +124,9 @@ function Home({ tools, error, onSelect }: { tools: ToolSummary[]; error: string 
     const q = query.toLowerCase();
     return !q || t.title.toLowerCase().includes(q) || t.summary.toLowerCase().includes(q) || t.id.toLowerCase().includes(q);
   });
+  // Re-key only when the visible result set changes, so the grid can do a
+  // subtle refresh fade without remounting cards on every keystroke.
+  const filteredKey = filtered.map((tool) => tool.id).join('|');
 
   return (
     <>
@@ -123,36 +137,53 @@ function Home({ tools, error, onSelect }: { tools: ToolSummary[]; error: string 
           <strong> automatically deleted two hours after processing</strong>.
         </p>
         <div className="search">
-          <input type="text" placeholder="Search tools (e.g. merge, compress, jpg to pdf)" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search tools" />
+          <input ref={searchRef} type="text" placeholder="Search tools (e.g. merge, compress, jpg to pdf)" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search tools" />
+          <button
+            type="button"
+            className={`search__clear${query ? ' is-visible' : ''}`}
+            aria-label="Clear search"
+            aria-hidden={query ? undefined : true}
+            tabIndex={query ? 0 : -1}
+            disabled={!query}
+            onClick={clearSearch}
+          >
+            ×
+          </button>
         </div>
-        {error && <p className="alert alert--error">API unavailable: {error}</p>}
+        {error && <p className="alert alert--error" role="alert">API unavailable: {error}</p>}
       </section>
 
-      <section id="tools" className="grid">
+      <section id="tools" key={filteredKey} className="grid">
         {filtered.map((tool) => {
           const meta = metaFor(tool);
           const available = tool.available !== false;
           return (
-            <button
+            // A real anchor, not a button, so every tool page is crawlable from
+            // the homepage even before JavaScript runs.
+            <Link
               key={tool.id}
-              type="button"
+              to={'/' + tool.id}
               className={available ? 'card' : 'card card--off'}
-              onClick={() => onSelect(tool)}
               style={{ ['--accent' as string]: meta.accent }}
             >
               <span className="card__icon"><ToolIcon id={tool.id} /></span>
               <span className="card__title">{tool.title}</span>
               <span className="card__summary">{tool.summary}</span>
               {!available && <span className="card__badge">Unavailable</span>}
-            </button>
+            </Link>
           );
         })}
 
         {tools.length === 0 && !error && <p className="hint">Loading tools…</p>}
-        {tools.length > 0 && filtered.length === 0 && <p className="hint">No tools match your search.</p>}
+        {tools.length > 0 && filtered.length === 0 && (
+          <div className="hint hint--empty" role="status">
+            <p>No tools match your search.</p>
+            <button type="button" className="btn" onClick={clearSearch}>Clear search</button>
+          </div>
+        )}
       </section>
 
-      <section className="popular" aria-labelledby="popular-heading">
+      <section className="popular" aria-labelledby="popular-heading" data-reveal>
         <h2 id="popular-heading">Popular tools</h2>
         <ul className="popular__list">
           {POPULAR_IDS.map((id) => {
@@ -170,15 +201,18 @@ function Home({ tools, error, onSelect }: { tools: ToolSummary[]; error: string 
         </ul>
       </section>
 
-      <section className="popular" aria-labelledby="guides-heading">
+      <section className="popular" aria-labelledby="guides-heading" data-reveal>
         <h2 id="guides-heading">PDF guides</h2>
         <ul className="related">
           <li><Link to="/guides/compress-pdf-for-email">Compress PDF for email</Link></li>
           <li><Link to="/guides/compress-pdf-under-1mb">Compress PDF under 1 MB</Link></li>
+          <li><Link to="/guides/merge-pdf-files">Merge PDF files</Link></li>
+          <li><Link to="/guides/split-pdf-pages">Split a PDF</Link></li>
+          <li><Link to="/guides/jpg-to-pdf">Convert JPG to PDF</Link></li>
         </ul>
       </section>
 
-      <section id="security" className="security">
+      <section id="security" className="security" data-reveal>
         <h2>Built for privacy</h2>
         <div className="security__grid">
           <div>
@@ -199,15 +233,35 @@ function Home({ tools, error, onSelect }: { tools: ToolSummary[]; error: string 
   );
 }
 
+// Extra links that give a few easy-to-miss tools a guaranteed incoming path
+// from closely related pages. Everything here is a real, available tool.
+const CURATED_RELATED: Record<string, string[]> = {
+  'organize-pdf': ['merge-pdf', 'split-pdf', 'remove-pages', 'extract-pages'],
+  'image-resizer': ['image-compressor', 'jpg-to-png', 'png-to-jpg', 'passport-photo-maker'],
+  'passport-photo-maker': ['image-resizer', 'signature-resizer', 'image-compressor', 'jpg-to-pdf'],
+  'signature-resizer': ['image-resizer', 'passport-photo-maker', 'image-compressor', 'png-to-jpg'],
+};
+
 function ToolPage({ tools, onBack }: { tools: ToolSummary[]; onBack: () => void }) {
   const { toolId } = useParams<{ toolId: string }>();
   const tool = tools.find((t) => t.id === toolId);
   if (!tool) {
     return <NotFound onBack={onBack} />;
   }
-  const related = tools
-    .filter((t) => t.id !== tool.id && t.category === tool.category && t.available !== false)
-    .slice(0, 4);
+  const curated = (CURATED_RELATED[tool.id] ?? [])
+    .map((id) => tools.find((candidate) => candidate.id === id))
+    .filter((candidate): candidate is ToolSummary => candidate !== undefined);
+  const curatedIds = new Set(curated.map((candidate) => candidate.id));
+  const related = [...curated, ...tools]
+    .filter((t) => t.id !== tool.id && t.available !== false)
+    .filter((t, index, all) => all.findIndex((candidate) => candidate.id === t.id) === index)
+    // Curated links always stay visible; remaining slots prefer the same category.
+    .sort((a, b) => {
+      const curatedRank = Number(!curatedIds.has(a.id)) - Number(!curatedIds.has(b.id));
+      if (curatedRank !== 0) return curatedRank;
+      return Number(b.category === tool.category) - Number(a.category === tool.category);
+    })
+    .slice(0, 6);
   // key remounts ToolView per tool, so an old result or warning from the
   // previous tool can never flash on a freshly opened page.
   return <ToolView key={tool.id} tool={tool} related={related} onBack={onBack} />;
@@ -260,8 +314,17 @@ function NotFound({ onBack }: { onBack: () => void }) {
   return (
     <div style={{ padding: '4rem 1rem', textAlign: 'center' }}>
       <h1>404 - Page not found</h1>
-      <p>Sorry, we could not find what you were looking for.</p>
-      <button type="button" className="btn" onClick={onBack}>Go to Home</button>
+      <p>Sorry, we could not find what you were looking for. The link may be old or the page may have moved.</p>
+      <p>You can go back to the homepage, browse all tools, or start with one of these popular tools:</p>
+      <ul className="related" style={{ justifyContent: 'center' }}>
+        <li><Link to="/">Home</Link></li>
+        <li><Link to="/#tools">All tools</Link></li>
+        <li><Link to="/merge-pdf">Merge PDF</Link></li>
+        <li><Link to="/compress-pdf">Compress PDF</Link></li>
+        <li><Link to="/pdf-to-jpg">PDF to JPG</Link></li>
+        <li><Link to="/jpg-to-pdf">JPG to PDF</Link></li>
+      </ul>
+      <button type="button" className="btn" onClick={onBack} style={{ marginTop: '1rem' }}>Go to Home</button>
     </div>
   );
 }

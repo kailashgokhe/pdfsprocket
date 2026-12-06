@@ -1,5 +1,5 @@
-import { Link } from 'react-router';
-import { contactEmail } from './contact.ts';
+﻿import { Link } from 'react-router';
+import { contactAddress, contactEmail } from './contact.ts';
 
 declare const __FOUNDER_PHOTO__: string | undefined;
 
@@ -13,7 +13,7 @@ export function About() {
       <h1>About PDFSprocket</h1>
       <p>PDFSprocket is a free, privacy-focused online PDF and image tools website. Files are processed temporarily on the server and are automatically deleted two hours after processing.</p>
 
-      <section className="founder" aria-labelledby="founder-name">
+      <section className="founder" aria-labelledby="founder-name" data-reveal>
         <div className="founder__photo">
           {FOUNDER_PHOTO ? (
             <img
@@ -47,6 +47,7 @@ export function About() {
 
 export function Contact() {
   const email = contactEmail();
+  const address = contactAddress();
   return (
     <div style={{ padding: '2rem 0' }}>
       <h1>Contact Us</h1>
@@ -57,14 +58,26 @@ export function Contact() {
       <p><a href={`mailto:${email}`}>{email}</a></p>
       <h2>What to include</h2>
       <p>
-        Mention the tool name (for example “Compress PDF”) and briefly describe what happened or
+        Mention the tool name (for example "Compress PDF") and briefly describe what happened or
         what you need. Screenshots help, but please do not send passwords or confidential documents.
       </p>
       <h2>Response time</h2>
       <p>
         We aim to reply within a few business days. There is no account, subscription or paid
-        support plan — the tools are free to use.
+        support plan - the tools are free to use.
       </p>
+      <h2>Business contact</h2>
+      <p>
+        Email: <a href={`mailto:${email}`}>{email}</a>
+      </p>
+      {address ? (
+        <p>Postal address: {address}</p>
+      ) : (
+        <p>
+          Postal address: available on request by email. If you need the postal address for a legal,
+          privacy or advertising enquiry, contact us at the email above.
+        </p>
+      )}
       <p><Link to="/">Back to home</Link></p>
     </div>
   );
@@ -74,6 +87,7 @@ export function Privacy() {
   return (
     <div style={{ padding: '2rem 0' }}>
       <h1>Privacy Policy</h1>
+      <p><strong>Last updated:</strong> 6 December 2026</p>
 
       <h2>Files you upload</h2>
       <p>
@@ -101,7 +115,7 @@ export function Privacy() {
         own terms. Do not use AI tools for confidential documents.
       </p>
 
-      <h2>Analytics and advertising</h2>
+      <h2>Analytics</h2>
       <p>
         For basic traffic numbers this site uses a small <strong>first-party, cookieless</strong>
         analytics counter. It records the page path and the site you arrived from, and keeps an
@@ -110,14 +124,39 @@ export function Privacy() {
         used for tracking, and nothing is shared with a third party.
       </p>
       <p>
-        If Google Analytics or Google AdSense are enabled (for example, in future), those scripts
-        load <strong>only after you accept the cookie notice</strong>. If you decline, they are not
-        loaded. Your choice is stored in your browser's local storage (key
-        <code>pdfsprocket.consent</code>); it is not a cookie and it is not sent to us.
+        If Google Analytics is enabled, it loads <strong>only after you accept the cookie
+        notice</strong>. If you decline, it is not loaded.
+      </p>
+
+      <h2>Advertising</h2>
+      <p>
+        PDFSprocket may show ads through Google AdSense when advertising is enabled. If ads are
+        enabled, Google and its partners may use cookies or similar technologies to show ads, measure
+        ad performance, limit repeated ads, and (depending on your consent and region) personalise
+        ads. These scripts load only after you accept the cookie notice. If you decline, advertising
+        scripts are not loaded by PDFSprocket.
       </p>
       <p>
         Files you upload are never used for advertising and are not shared with advertisers or
         analytics providers.
+      </p>
+      <p>
+        You can learn more about how Google uses data at{' '}
+        <a href="https://policies.google.com/technologies/partner-sites" rel="noopener noreferrer" target="_blank">
+          Google&apos;s partner-sites policy
+        </a>{' '}
+        and manage ad personalisation at{' '}
+        <a href="https://adssettings.google.com/" rel="noopener noreferrer" target="_blank">
+          Google Ads Settings
+        </a>.
+      </p>
+
+      <h2>Your choices</h2>
+      <p>
+        You can accept or decline analytics/advertising cookies from the consent banner. You can
+        change your choice at any time using the <strong>Cookie settings</strong> button in the site
+        footer. Your choice is stored in your browser&apos;s local storage (key{' '}
+        <code>pdfsprocket.consent</code>); it is not a cookie and it is not sent to us.
       </p>
 
       <h2>Contact</h2>
@@ -128,10 +167,48 @@ export function Privacy() {
   );
 }
 
+export function CookiePolicy() {
+  return (
+    <div style={{ padding: '2rem 0' }}>
+      <h1>Cookie Policy</h1>
+      <p><strong>Last updated:</strong> 6 December 2026</p>
+
+      <h2>What we use</h2>
+      <p>
+        PDFSprocket uses a small amount of browser storage to remember your privacy choice. The key
+        <code> pdfsprocket.consent</code> is stored in your browser&apos;s local storage (not a
+        cookie) and records whether you accepted or declined optional analytics/advertising.
+      </p>
+
+      <h2>Optional cookies and scripts</h2>
+      <p>
+        If you accept the consent notice and the related service is enabled, PDFSprocket may load:
+      </p>
+      <ul>
+        <li><strong>Google Analytics</strong> - to understand site usage (page views, traffic sources).</li>
+        <li><strong>Google AdSense</strong> - to show and measure ads.</li>
+      </ul>
+      <p>
+        If you decline, these scripts are not loaded by PDFSprocket. Files you upload are never used
+        for advertising.
+      </p>
+
+      <h2>Managing your choice</h2>
+      <p>
+        Use the <strong>Cookie settings</strong> button in the footer to change your choice at any
+        time. You can also clear site data in your browser settings.
+      </p>
+
+      <p><Link to="/privacy">Read the Privacy Policy</Link> · <Link to="/">Back to home</Link></p>
+    </div>
+  );
+}
+
 export function Terms() {
   return (
     <div style={{ padding: '2rem 0' }}>
       <h1>Terms of Service</h1>
+      <p><strong>Last updated:</strong> 6 December 2026</p>
 
       <h2>Use of the service</h2>
       <p>

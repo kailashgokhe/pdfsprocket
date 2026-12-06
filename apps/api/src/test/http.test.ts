@@ -51,6 +51,28 @@ test('health endpoint responds', async () => {
   assert.equal(res.json<{ status: string }>().status, 'ok');
 });
 
+test('/404 always answers HTTP 404 instead of serving the error page as a success', async () => {
+  const res = await app.inject({ method: 'GET', url: '/404' });
+  assert.equal(res.statusCode, 404);
+});
+
+test('unknown non-API pages answer HTTP 404', async () => {
+  const res = await app.inject({ method: 'GET', url: '/this-page-does-not-exist' });
+  assert.equal(res.statusCode, 404);
+});
+
+test('sitemap omits lastmod, error and private paths', async () => {
+  const res = await app.inject({ method: 'GET', url: '/sitemap.xml' });
+  assert.equal(res.statusCode, 200);
+  assert.match(res.headers['content-type'] as string, /application\/xml/);
+  const xml = res.body;
+  assert.match(xml, /<urlset/);
+  assert.ok(!xml.includes('<lastmod>'), 'sitemap must not publish build-time lastmod values');
+  assert.ok(!xml.includes('/404</loc>'), 'sitemap must not list the error page');
+  assert.ok(!xml.includes('/stats</loc>'), 'sitemap must not list the private stats page');
+  assert.ok(xml.includes('/about</loc>'), 'sitemap must list real pages');
+});
+
 test('tool list exposes registered tools', async () => {
   const res = await app.inject({ method: 'GET', url: '/api/tools' });
   const { tools } = res.json<{ tools: { id: string }[] }>();

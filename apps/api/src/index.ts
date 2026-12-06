@@ -65,6 +65,9 @@ const WEB_404 = join(WEB_DIST, '404.html');
 function resolvePrerendered(path: string): string | null {
   const cleaned = path.replace(/\\/g, '/').replace(/\.\./g, '').replace(/^\/+/, '');
   if (cleaned.length === 0) return existsSync(WEB_INDEX) ? WEB_INDEX : null;
+  // 404.html is an error document, not a real page. Never resolve it as a
+  // successful route, or `/404` would answer HTTP 200 and look indexable.
+  if (cleaned === '404') return null;
   const candidate = resolve(WEB_DIST, cleaned + '.html');
   if (!candidate.startsWith(WEB_DIST)) return null;
   return existsSync(candidate) ? candidate : null;
@@ -104,6 +107,16 @@ export async function buildServer() {
       fields: 20,
       fieldSize: 8 * 1024,
     },
+  });
+
+  // `/404` must always answer HTTP 404. Without an explicit route the static
+  // wildcard serves dist/404.html with a 200 status, which misleads crawlers.
+  app.get('/404', async (_request, reply) => {
+    reply.header('cache-control', 'no-store');
+    if (!existsSync(WEB_404)) {
+      return reply.status(404).send({ error: { code: 'NOT_FOUND', message: 'Route not found' } });
+    }
+    return reply.status(404).type('text/html; charset=utf-8').send(readFileSync(WEB_404));
   });
 
   if (existsSync(WEB_DIST)) {
@@ -179,29 +192,25 @@ export async function buildServer() {
       'about',
       'contact',
       'privacy',
+      'cookies',
       'terms',
       'disclaimer',
       'guides/compress-pdf-for-email',
       'guides/compress-pdf-under-1mb',
+      'guides/merge-pdf-files',
+      'guides/split-pdf-pages',
+      'guides/jpg-to-pdf',
       ...registry
         .list()
         .filter((t) => availability[t.descriptor.id] !== false)
         .map((t) => t.descriptor.id),
     ];
+    // No <lastmod>: the prerender step rewrites every page on each build, so
+    // file mtimes are build times rather than genuine content modification
+    // dates. Publishing those would mislead crawlers. The sitemap schema makes
+    // <lastmod> optional, so omit it until a reliable per-page date exists.
     const urls = paths
-      .map((p) => {
-        // Only include <lastmod> when we have a reliable date: the file's own
-        // mtime, i.e. when this prerendered page was last written by the build.
-        const file = p === '' ? WEB_INDEX : join(WEB_DIST, p + '.html');
-        let lastmod = '';
-        try {
-          const info = statSync(file);
-          if (info.isFile()) lastmod = '<lastmod>' + info.mtime.toISOString().slice(0, 10) + '</lastmod>';
-        } catch {
-          // no reliable date for this path; omit <lastmod>
-        }
-        return '<url><loc>' + SITE_ORIGIN + '/' + p + '</loc>' + lastmod + '</url>';
-      })
+      .map((p) => '<url><loc>' + SITE_ORIGIN + '/' + p + '</loc></url>')
       .join('');
     return rep.send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls + '</urlset>');
   });

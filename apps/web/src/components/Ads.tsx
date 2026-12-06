@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { adsensePublisherId, adsenseSlotId, trackingConfigured } from '../tracking.ts';
 
 const CONSENT_KEY = 'pdfsprocket.consent';
@@ -22,13 +22,73 @@ export function writeConsent(value: Exclude<Consent, null>) {
   }
 }
 
-export function useConsent() {
-  const [consent, setConsent] = useState<Consent>(() => readConsent());
-  const decide = (value: Exclude<Consent, null>) => {
-    writeConsent(value);
-    setConsent(value);
+type ConsentListener = () => void;
+const consentListeners = new Set<ConsentListener>();
+let consentValue: Consent = null;
+let consentHydrated = false;
+let settingsOpen = false;
+
+function emitConsent() {
+  for (const listener of consentListeners) listener();
+}
+
+function hydrateConsent() {
+  if (consentHydrated || typeof window === 'undefined') return;
+  consentValue = readConsent();
+  consentHydrated = true;
+}
+
+function subscribeConsent(listener: ConsentListener) {
+  consentListeners.add(listener);
+  return () => {
+    consentListeners.delete(listener);
   };
-  return { consent, decide };
+}
+
+function getConsentSnapshot(): Consent {
+  hydrateConsent();
+  return consentValue;
+}
+
+function getConsentServerSnapshot(): Consent {
+  return null;
+}
+
+function getSettingsOpenSnapshot(): boolean {
+  return settingsOpen;
+}
+
+function getSettingsOpenServerSnapshot(): boolean {
+  return false;
+}
+
+export function setConsent(value: Exclude<Consent, null>) {
+  writeConsent(value);
+  consentValue = value;
+  settingsOpen = false;
+  emitConsent();
+}
+
+export function openConsentSettings() {
+  settingsOpen = true;
+  emitConsent();
+}
+
+export function closeConsentSettings() {
+  settingsOpen = false;
+  emitConsent();
+}
+
+export function useConsent() {
+  const consent = useSyncExternalStore(subscribeConsent, getConsentSnapshot, getConsentServerSnapshot);
+  const isSettingsOpen = useSyncExternalStore(subscribeConsent, getSettingsOpenSnapshot, getSettingsOpenServerSnapshot);
+  return {
+    consent,
+    decide: setConsent,
+    settingsOpen: isSettingsOpen,
+    openSettings: openConsentSettings,
+    closeSettings: closeConsentSettings,
+  };
 }
 
 let scriptRequested = false;
@@ -105,22 +165,38 @@ function useMounted(): boolean {
 }
 
 export function ConsentBanner() {
-  const { consent, decide } = useConsent();
+  const { consent, decide, settingsOpen, closeSettings } = useConsent();
   const mounted = useMounted();
   const hasTracking = trackingConfigured();
 
-  if (!mounted || !hasTracking || consent !== null) return null;
+  if (!mounted || !hasTracking) return null;
+  if (consent !== null && !settingsOpen) return null;
 
   return (
-    <div className="consent" role="dialog" aria-label="Cookie consent">
+    <div className="consent" role="dialog" aria-label="Cookie consent" aria-modal="false">
       <p>
-        We use cookies for analytics and to show relevant ads. You can accept or decline. Files you
-        upload are never used for advertising.
+        We use cookies for analytics and, when enabled, to show relevant ads through Google. Files
+        you upload are never used for advertising. Read our <a href="/privacy">Privacy Policy</a> and{' '}
+        <a href="/cookies">Cookie Policy</a>.
       </p>
       <div className="consent__actions">
+        {settingsOpen && consent !== null && (
+          <button type="button" className="btn btn--ghost" onClick={closeSettings}>Close</button>
+        )}
         <button type="button" className="btn btn--ghost" onClick={() => decide('declined')}>Decline</button>
         <button type="button" className="btn" onClick={() => decide('accepted')}>Accept</button>
       </div>
     </div>
+  );
+}
+
+export function CookieSettingsButton() {
+  const { openSettings } = useConsent();
+  const mounted = useMounted();
+  if (!mounted || !trackingConfigured()) return null;
+  return (
+    <button type="button" className="footer__cookie" onClick={openSettings}>
+      Cookie settings
+    </button>
   );
 }

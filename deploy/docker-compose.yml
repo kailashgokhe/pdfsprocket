@@ -21,6 +21,7 @@ services:
         PDFSPROCKET_SITE_ORIGIN: https://pdfsprocket.com
         VITE_SITE_ORIGIN: https://pdfsprocket.com
         VITE_CONTACT_EMAIL: gokhekailash@gmail.com
+        VITE_CONTACT_ADDRESS: ${VITE_CONTACT_ADDRESS:-}
         # Public IDs only. Set them in deploy/.env when your accounts are ready.
         VITE_ADSENSE_PUBLISHER_ID: ${VITE_ADSENSE_PUBLISHER_ID:-}
         VITE_ADSENSE_SLOT_ID: ${VITE_ADSENSE_SLOT_ID:-}

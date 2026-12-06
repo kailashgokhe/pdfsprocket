@@ -24,7 +24,11 @@ function setLink(rel: string, href: string) {
 }
 
 export function setJsonLd(data: unknown) {
+  // The prerendered HTML already contains the JSON-LD block. Prefer its id,
+  // then fall back to any schema script, so client navigation updates the
+  // existing block instead of adding a duplicate one.
   let el = document.getElementById('pdfsprocket-jsonld') as HTMLScriptElement | null;
+  if (!el) el = document.head.querySelector('script[type="application/ld+json"]');
   if (!el) {
     el = document.createElement('script');
     el.type = 'application/ld+json';

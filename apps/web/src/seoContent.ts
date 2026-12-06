@@ -30,6 +30,11 @@ export const LEGAL_SEO: Record<string, PageSeo> = {
     description: 'How PDFSprocket handles your files and data. Uploads are processed transiently and removed after two hours.',
     path: '/privacy',
   },
+  '/cookies': {
+    title: 'Cookie Policy',
+    description: 'How PDFSprocket uses cookies and local storage for analytics and advertising consent.',
+    path: '/cookies',
+  },
   '/terms': {
     title: 'Terms of Service',
     description: 'The terms and conditions for using the PDFSprocket website and tools.',
@@ -55,15 +60,37 @@ export const GUIDE_SEO: Record<string, PageSeo> = {
       'Practical ways to reduce a PDF under 1 MB: choose the right compression level, split pages, and avoid ruining readable text.',
     path: '/guides/compress-pdf-under-1mb',
   },
+  '/guides/merge-pdf-files': {
+    title: 'How to Merge PDF Files Into One',
+    description:
+      'Learn how to merge PDF files into one document, keep pages in order, and fix common issues before sharing or printing.',
+    path: '/guides/merge-pdf-files',
+  },
+  '/guides/split-pdf-pages': {
+    title: 'How to Split a PDF Into Pages or Ranges',
+    description:
+      'Step-by-step guide to splitting a PDF into separate pages or ranges for email, uploads, and sharing.',
+    path: '/guides/split-pdf-pages',
+  },
+  '/guides/jpg-to-pdf': {
+    title: 'How to Convert JPG to PDF',
+    description:
+      'Convert JPG images to a PDF in the right order. Tips for scans, file size, and making the result easy to share.',
+    path: '/guides/jpg-to-pdf',
+  },
 };
 
 // Keep the SEO title distinct from the on-page H1 where it helps search
 // snippets, but never stuff keywords or promise a guaranteed file size.
-const TOOL_SEO_OVERRIDES: Record<string, Pick<PageSeo, 'title' | 'description'>> = {
+const TOOL_SEO_OVERRIDES: Record<string, Partial<Pick<PageSeo, 'title' | 'description'>>> = {
   'compress-pdf': {
     title: 'Compress PDF Online Free – Reduce PDF Size',
     description:
       'Compress PDF online free — no sign-up, no watermark. Reduce PDF size for email and get under 1 MB when possible. Files auto-delete after two hours.',
+  },
+  'redact-pdf': {
+    description:
+      'Redact PDF permanently removes sensitive content by flattening pages so hidden text cannot be recovered. Free, no sign-up, files auto-delete in 2 hours.',
   },
 };
 

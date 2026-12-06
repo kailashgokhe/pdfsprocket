@@ -68,7 +68,12 @@ export function Dropzone({ accept, kindLabel, multiple, maxFiles, files, onChang
           event.preventDefault();
           if (!disabled) setDragging(true);
         }}
-        onDragLeave={() => setDragging(false)}
+        onDragLeave={(event) => {
+          // Ignore dragleave events fired when moving over children; they would
+          // otherwise make the highlight flicker while dragging.
+          if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
+          setDragging(false);
+        }}
         onDrop={(event) => {
           event.preventDefault();
           setDragging(false);

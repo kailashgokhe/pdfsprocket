@@ -89,7 +89,7 @@ function Field({
 
 export function ToolView({ tool, related = [], onBack }: ToolViewProps) {
   const meta = useMemo(() => metaFor(tool), [tool]);
-  const content = useMemo(() => contentFor(tool.id, tool.title, tool.summary), [tool]);
+  const content = useMemo(() => contentFor(tool), [tool]);
   const unavailable = tool.available === false;
   const [files, setFiles] = useState<File[]>([]);
   const [values, setValues] = useState<Record<string, string>>(() => defaultValues(meta));
@@ -196,14 +196,15 @@ export function ToolView({ tool, related = [], onBack }: ToolViewProps) {
           </div>
         )}
 
-        {error && <p className="alert alert--error">{error}</p>}
+        {error && <p className="alert alert--error" role="alert">{error}</p>}
 
         {!job && (
           <button
             type="button"
             className="cta"
-            style={{ background: meta.accent }}
+            style={{ ['--cta-bg' as string]: meta.accent }}
             disabled={unavailable || !enoughFiles || busy || requiredMissing.length > 0}
+            aria-busy={busy || undefined}
             onClick={submit}
           >
             {busy ? 'Uploading…' : tool.title}
@@ -222,20 +223,20 @@ export function ToolView({ tool, related = [], onBack }: ToolViewProps) {
         )}
 
         {job && (
-          <div className="result">
+          <div className={`result result--${job.state}`}>
             {job.state !== 'done' && job.state !== 'failed' && (
-              <p className="result__status">
-                <span className="spinner" /> {job.state === 'queued' ? 'Waiting in queue…' : 'Processing…'}
+              <p className="result__status" role="status" aria-live="polite">
+                <span className="spinner" aria-hidden="true" /> {job.state === 'queued' ? 'Waiting in queue…' : 'Processing…'}
               </p>
             )}
 
             {job.state === 'failed' && (
-              <p className="alert alert--error">{job.error?.message ?? 'Processing failed.'}</p>
+              <p className="alert alert--error" role="alert">{job.error?.message ?? 'Processing failed.'}</p>
             )}
 
             {job.state === 'done' && job.result && (
               <>
-                <p className="result__status">✓ Done — {job.result.files.length} file(s) ready</p>
+                <p className="result__status" role="status" aria-live="polite">✓ Done — {job.result.files.length} file(s) ready</p>
                 {job.result.warnings?.map((warning) => (
                   <p key={warning} className="alert alert--warn">{warning}</p>
                 ))}
@@ -271,7 +272,7 @@ export function ToolView({ tool, related = [], onBack }: ToolViewProps) {
       </div>
     </section>
 
-    <section className="tool-content">
+    <section className="tool-content" data-reveal>
       <h2>About the {tool.title} tool</h2>
       <p>{content.intro}</p>
       {content.sections?.map((section) => (

@@ -121,7 +121,7 @@ function page(path, head, body) {
     `<meta name="twitter:title" content="${escapeAttr(head.title)}" />`,
     `<meta name="twitter:description" content="${escapeAttr(head.description)}" />`,
     `<meta name="twitter:image" content="${escapeAttr(originValue + '/og-image.png')}" />`,
-    `<script type="application/ld+json">${jsonLd}</script>`,
+    `<script type="application/ld+json" id="pdfsprocket-jsonld">${jsonLd}</script>`,
     ...styleLinks,
     ...moduleScripts,
   ].join('\n    ');
@@ -159,12 +159,15 @@ for (const path of routes(tools)) {
   generated.push({ path, file: relative, title: head.title });
 }
 
+// The 404 document is served for any missing URL. Point its canonical at
+// itself rather than the homepage, so a missing page never asks search engines
+// to treat it as a duplicate of the home page.
 const notFoundHead = {
   title: `Page not found | ${siteName()}`,
   description: 'The page you requested could not be found. Return to PDFSprocket to use the free PDF and image tools.',
-  canonical: originValue + '/',
+  canonical: originValue + '/404',
   robots: 'noindex, follow',
-  jsonLd: { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Page not found', url: originValue + '/' },
+  jsonLd: { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Page not found', url: originValue + '/404' },
 };
 writeFile('404.html', page('/404', notFoundHead, render('/404', tools)));
 

@@ -13,7 +13,7 @@ function GuideBreadcrumb({ title }: { title: string }) {
 
 export function CompressPdfForEmailGuide() {
   return (
-    <article className="tool-content guide">
+    <article className="tool-content guide" data-reveal>
       <GuideBreadcrumb title="Compress PDF for Email" />
       <p className="guide__eyebrow">PDF guide</p>
       <h1>Compress PDF for Email: Get Under 5 MB</h1>
@@ -77,7 +77,7 @@ export function CompressPdfForEmailGuide() {
 
 export function CompressPdfUnder1MbGuide() {
   return (
-    <article className="tool-content guide">
+    <article className="tool-content guide" data-reveal>
       <GuideBreadcrumb title="Compress PDF Under 1 MB" />
       <p className="guide__eyebrow">PDF guide</p>
       <h1>Compress PDF Under 1 MB: What Works</h1>
@@ -134,6 +134,135 @@ export function CompressPdfUnder1MbGuide() {
       <p>
         Ready to try? <Link to="/compress-pdf">Open Compress PDF</Link> and start with the Extreme
         level.
+      </p>
+    </article>
+  );
+}
+
+export function MergePdfGuide() {
+  return (
+    <article className="tool-content guide" data-reveal>
+      <GuideBreadcrumb title="Merge PDF Files" />
+      <p className="guide__eyebrow">PDF guide</p>
+      <h1>How to Merge PDF Files Into One Document</h1>
+      <p>
+        Merging PDFs is useful when you have several related files that should travel together: scanned
+        chapters, invoices, signed pages, or photos saved as separate PDFs. Combining them into one file
+        makes sharing and printing easier and keeps the reading order clear.
+      </p>
+      <p>
+        Use <Link to="/merge-pdf">Merge PDF</Link> to combine files in your browser. No account is needed,
+        and the files are deleted automatically after two hours.
+      </p>
+
+      <h2>Before you merge</h2>
+      <ul>
+        <li>Put files in the order you want them to appear.</li>
+        <li>Check that each PDF opens correctly.</li>
+        <li>Remove pages you do not need first with <Link to="/remove-pages">Remove Pages</Link>.</li>
+        <li>If a scan is sideways, fix it with <Link to="/rotate-pdf">Rotate PDF</Link> before merging.</li>
+      </ul>
+
+      <h2>Steps</h2>
+      <ol>
+        <li>Open <Link to="/merge-pdf">Merge PDF</Link>.</li>
+        <li>Upload two or more PDF files.</li>
+        <li>Arrange them in the right order.</li>
+        <li>Click the merge action and download the combined PDF.</li>
+      </ol>
+
+      <h2>Tips for clean results</h2>
+      <p>
+        Merging keeps page content and order, but very large files can be hard to email. If the final PDF
+        is too big, run it through <Link to="/compress-pdf">Compress PDF</Link>. If you only need a few pages
+        from a large document, use <Link to="/extract-pages">Extract Pages</Link> instead of merging the whole file.
+      </p>
+
+      <h2>Privacy</h2>
+      <p>
+        Uploaded files are processed in an isolated workspace and deleted automatically within two hours.
+        Do not upload documents you are not allowed to share.
+      </p>
+    </article>
+  );
+}
+
+export function SplitPdfGuide() {
+  return (
+    <article className="tool-content guide" data-reveal>
+      <GuideBreadcrumb title="Split a PDF" />
+      <p className="guide__eyebrow">PDF guide</p>
+      <h1>How to Split a PDF Into Pages or Ranges</h1>
+      <p>
+        Splitting a PDF is the right move when a file is too long, when you only need to send part of it,
+        or when a portal asks for one section at a time. Instead of re-scanning or screenshotting pages,
+        you can split the original PDF and keep the quality.
+      </p>
+      <p>
+        Use <Link to="/split-pdf">Split PDF</Link> to separate pages by range or into smaller files.
+      </p>
+
+      <h2>Common use cases</h2>
+      <ul>
+        <li>Send only the signed page of a contract.</li>
+        <li>Break a large scan into chapters.</li>
+        <li>Separate invoices that were scanned together.</li>
+        <li>Reduce upload size by sending one section at a time.</li>
+      </ul>
+
+      <h2>Steps</h2>
+      <ol>
+        <li>Open <Link to="/split-pdf">Split PDF</Link> and upload your PDF.</li>
+        <li>Choose the pages or ranges you want to keep.</li>
+        <li>Run the split and download the result.</li>
+        <li>Check the output file names/pages before sending.</li>
+      </ol>
+
+      <h2>Split vs extract</h2>
+      <p>
+        Use <Link to="/split-pdf">Split PDF</Link> when you want the document divided into parts. Use{' '}
+        <Link to="/extract-pages">Extract Pages</Link> when you only need specific pages copied into a new PDF.
+        If the remaining file still needs cleanup, <Link to="/organize-pdf">Organize PDF</Link> can reorder pages.
+      </p>
+    </article>
+  );
+}
+
+export function JpgToPdfGuide() {
+  return (
+    <article className="tool-content guide" data-reveal>
+      <GuideBreadcrumb title="JPG to PDF" />
+      <p className="guide__eyebrow">PDF guide</p>
+      <h1>How to Convert JPG to PDF</h1>
+      <p>
+        Photos and scans often start as JPG images, but many forms and email workflows expect a PDF.
+        Converting JPGs to PDF puts your images into a standard document format that is easier to print,
+        share, and upload.
+      </p>
+      <p>
+        Use <Link to="/jpg-to-pdf">JPG to PDF</Link> to combine one or more images into a single PDF.
+      </p>
+
+      <h2>Steps</h2>
+      <ol>
+        <li>Open <Link to="/jpg-to-pdf">JPG to PDF</Link>.</li>
+        <li>Upload your JPG images in the order you want.</li>
+        <li>Convert and download the PDF.</li>
+        <li>Open the result to confirm page order and readability.</li>
+      </ol>
+
+      <h2>Tips</h2>
+      <ul>
+        <li>Crop or rotate images before converting if they are sideways.</li>
+        <li>For scanned paperwork, make sure text is sharp and well lit.</li>
+        <li>If the PDF is too large for email, use <Link to="/compress-pdf">Compress PDF</Link>.</li>
+        <li>If you need editable/searchable text from a scan, use <Link to="/ocr-pdf">OCR PDF</Link> after conversion.</li>
+      </ul>
+
+      <h2>Privacy</h2>
+      <p>
+        Files are processed in an isolated workspace and deleted automatically within two hours. No account
+        is required.
       </p>
     </article>
   );
