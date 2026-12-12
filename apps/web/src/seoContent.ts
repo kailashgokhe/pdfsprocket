@@ -138,6 +138,21 @@ export const GUIDE_SEO: Record<string, PageSeo> = {
     description: 'Try to repair a corrupted or unreadable PDF and recover a file that opens.',
     path: '/guides/repair-pdf',
   },
+  '/guides/concatenate-pdf': {
+    title: 'How to Concatenate PDFs (Combine Files)',
+    description: 'Concatenate PDFs by joining multiple PDF files into one document in the right order.',
+    path: '/guides/concatenate-pdf',
+  },
+  '/guides/separate-pdf-pages': {
+    title: 'How to Separate Pages in a PDF',
+    description: 'Separate pages in a PDF by splitting or extracting the pages you need.',
+    path: '/guides/separate-pdf-pages',
+  },
+  '/guides/redact-pdf': {
+    title: 'How to Redact a PDF and Save a Redacted Copy',
+    description: 'Redact sensitive information from a PDF and save a redacted copy after checking the result.',
+    path: '/guides/redact-pdf',
+  },
 };
 
 // Keep the SEO title distinct from the on-page H1 where it helps search

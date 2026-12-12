@@ -8,6 +8,7 @@ import { About, Contact, Privacy, Terms, Disclaimer, CookiePolicy } from './page
 import {
   CompressPdfForEmailGuide,
   CompressPdfUnder1MbGuide,
+  ConcatenatePdfGuide,
   ExcelToPdfGuide,
   JpgToPdfGuide,
   MergePdfGuide,
@@ -15,9 +16,11 @@ import {
   PdfToJpgGuide,
   PptToPdfGuide,
   ProtectPdfGuide,
+  RedactPdfGuide,
   RemovePagesGuide,
   RepairPdfGuide,
   RotatePdfGuide,
+  SeparatePdfPagesGuide,
   SignPdfGuide,
   SplitPdfGuide,
   UnlockPdfGuide,
@@ -104,6 +107,9 @@ export function App({ initialTools = [] }: { initialTools?: ToolSummary[] } = {}
           <Route path="/guides/excel-to-pdf" element={<ExcelToPdfGuide />} />
           <Route path="/guides/powerpoint-to-pdf" element={<PptToPdfGuide />} />
           <Route path="/guides/repair-pdf" element={<RepairPdfGuide />} />
+          <Route path="/guides/concatenate-pdf" element={<ConcatenatePdfGuide />} />
+          <Route path="/guides/separate-pdf-pages" element={<SeparatePdfPagesGuide />} />
+          <Route path="/guides/redact-pdf" element={<RedactPdfGuide />} />
           <Route path="/stats" element={<StatsPage />} />
           <Route path="/:toolId" element={<ToolPage tools={tools} onBack={goHome} />} />
           <Route path="*" element={<NotFound onBack={goHome} />} />
@@ -237,7 +243,9 @@ function Home({ tools, error }: { tools: ToolSummary[]; error: string | null }) 
           <li><Link to="/guides/compress-pdf-for-email">Compress PDF for email</Link></li>
           <li><Link to="/guides/compress-pdf-under-1mb">Compress PDF under 1 MB</Link></li>
           <li><Link to="/guides/merge-pdf-files">Merge PDF files</Link></li>
+          <li><Link to="/guides/concatenate-pdf">Concatenate PDFs</Link></li>
           <li><Link to="/guides/split-pdf-pages">Split a PDF</Link></li>
+          <li><Link to="/guides/separate-pdf-pages">Separate PDF pages</Link></li>
           <li><Link to="/guides/jpg-to-pdf">Convert JPG to PDF</Link></li>
           <li><Link to="/guides/pdf-to-jpg">Convert PDF to JPG</Link></li>
           <li><Link to="/guides/word-to-pdf">Convert Word to PDF</Link></li>
@@ -250,6 +258,7 @@ function Home({ tools, error }: { tools: ToolSummary[]; error: string | null }) 
           <li><Link to="/guides/unlock-pdf">Unlock a PDF</Link></li>
           <li><Link to="/guides/sign-pdf">Sign a PDF</Link></li>
           <li><Link to="/guides/watermark-pdf">Watermark a PDF</Link></li>
+          <li><Link to="/guides/redact-pdf">Redact a PDF</Link></li>
           <li><Link to="/guides/repair-pdf">Repair a PDF</Link></li>
         </ul>
       </section>

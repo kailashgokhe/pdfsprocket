@@ -212,6 +212,9 @@ export async function buildServer() {
       'guides/excel-to-pdf',
       'guides/powerpoint-to-pdf',
       'guides/repair-pdf',
+      'guides/concatenate-pdf',
+      'guides/separate-pdf-pages',
+      'guides/redact-pdf',
       ...registry
         .list()
         .filter((t) => availability[t.descriptor.id] !== false)

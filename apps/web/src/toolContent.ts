@@ -12,19 +12,21 @@ export interface ToolContent {
 
 const CONTENT: Record<string, Omit<ToolContent, 'related'>> = {
   'merge-pdf': {
-    intro: 'Merge PDF combines several documents into one continuous file, preserving the original page order and quality. It is ideal for assembling reports, scanned chapters or a set of invoices into a single attachment.',
+    intro: 'Merge PDF combines several documents into one continuous file, preserving the original page order and quality. It is ideal for assembling reports, scanned chapters or a set of invoices into a single attachment. Use it when you need to concatenate PDFs or combine PDF files into one.',
     steps: ['Add two or more PDF files.', 'Drag the list to set the order you want.', 'Press Merge and download the combined PDF.'],
     faqs: [
       { q: 'Is there a limit on how many files I can merge?', a: 'You can merge up to the per-job file limit shown on the tool. Larger sets can be processed in batches.' },
       { q: 'Will bookmarks and links survive?', a: 'Page content is preserved. Document-level bookmarks may be simplified in the merged output.' },
+      { q: 'Is merging the same as concatenating PDFs?', a: 'Yes. Concatenating PDFs means joining files one after another into a single PDF, which is what this tool does.' },
     ],
   },
   'split-pdf': {
-    intro: 'Split PDF separates a document into smaller files, either at chosen page ranges or automatically every few pages. It is the fastest way to break a big scan into chapters or individual documents.',
+    intro: 'Split PDF separates a document into smaller files, either at chosen page ranges or automatically every few pages. It is the fastest way to break a big scan into chapters, separate pages in a PDF, or create individual documents.',
     steps: ['Add the PDF you want to split.', 'Choose page ranges or split every N pages.', 'Download the resulting files.'],
     faqs: [
       { q: 'How do I write page ranges?', a: 'Use commas and hyphens, for example 1-3,5,8-. An open range such as 8- means page 8 to the end.' },
       { q: 'Does splitting reduce quality?', a: 'No. Pages are copied into new files, so the original quality is retained.' },
+      { q: 'Can I separate only specific pages?', a: 'Yes. Enter the page ranges you want, or use Extract Pages if you only need selected pages copied into one new PDF.' },
     ],
   },
   'rotate-pdf': {

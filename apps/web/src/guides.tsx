@@ -595,3 +595,98 @@ export function RepairPdfGuide() {
     </article>
   );
 }
+
+export function ConcatenatePdfGuide() {
+  return (
+    <article className="tool-content guide" data-reveal>
+      <GuideBreadcrumb title="Concatenate PDFs" />
+      <p className="guide__eyebrow">PDF guide</p>
+      <h1>How to Concatenate PDFs (Combine Files)</h1>
+      <p>
+        Concatenating PDFs means joining two or more PDF files into one document, one after another.
+        It is the same idea as merging PDFs: you keep the pages in order and get a single file that is
+        easier to share, print, or archive.
+      </p>
+      <p>
+        Use <Link to="/merge-pdf">Merge PDF</Link> to concatenate PDF files online. No account is required.
+      </p>
+      <h2>Steps</h2>
+      <ol>
+        <li>Open <Link to="/merge-pdf">Merge PDF</Link>.</li>
+        <li>Add the PDF files you want to concatenate.</li>
+        <li>Arrange them in the correct order.</li>
+        <li>Merge and download the combined PDF.</li>
+      </ol>
+      <h2>Tips</h2>
+      <ul>
+        <li>Check page order before downloading.</li>
+        <li>If the final file is too large, use <Link to="/compress-pdf">Compress PDF</Link>.</li>
+        <li>To remove unwanted pages first, use <Link to="/remove-pages">Remove Pages</Link>.</li>
+      </ul>
+    </article>
+  );
+}
+
+export function SeparatePdfPagesGuide() {
+  return (
+    <article className="tool-content guide" data-reveal>
+      <GuideBreadcrumb title="Separate PDF Pages" />
+      <p className="guide__eyebrow">PDF guide</p>
+      <h1>How to Separate Pages in a PDF</h1>
+      <p>
+        If you need to separate pages in a PDF, you can split the document into smaller files or extract
+        only the pages you need. This is useful when a scanned file contains multiple documents, or when
+        you need to send just one page.
+      </p>
+      <p>
+        Use <Link to="/split-pdf">Split PDF</Link> to separate pages by range, or <Link to="/extract-pages">Extract Pages</Link> to pull out selected pages.
+      </p>
+      <h2>Steps</h2>
+      <ol>
+        <li>Open <Link to="/split-pdf">Split PDF</Link>.</li>
+        <li>Upload the PDF.</li>
+        <li>Choose the page ranges or split option.</li>
+        <li>Download the separated files.</li>
+      </ol>
+      <h2>Which tool to use</h2>
+      <ul>
+        <li><strong>Split PDF:</strong> divide a document into multiple parts.</li>
+        <li><strong>Extract Pages:</strong> copy selected pages into one new PDF.</li>
+        <li><strong>Remove Pages:</strong> delete pages you do not want.</li>
+      </ul>
+    </article>
+  );
+}
+
+export function RedactPdfGuide() {
+  return (
+    <article className="tool-content guide" data-reveal>
+      <GuideBreadcrumb title="Redact a PDF" />
+      <p className="guide__eyebrow">PDF guide</p>
+      <h1>How to Redact a PDF and Save a Redacted Copy</h1>
+      <p>
+        Redacting a PDF means removing sensitive information before sharing it. A proper redaction should
+        not be just a black box placed on top of text; the underlying content should be removed from the
+        redacted copy.
+      </p>
+      <p>
+        Use <Link to="/redact-pdf">Redact PDF</Link> to mark areas to redact and download the redacted file.
+        After downloading, open the result and confirm the sensitive content is gone.
+      </p>
+      <h2>Steps</h2>
+      <ol>
+        <li>Open <Link to="/redact-pdf">Redact PDF</Link>.</li>
+        <li>Upload the PDF.</li>
+        <li>Mark the text or areas you want to redact.</li>
+        <li>Apply redaction and download the redacted copy.</li>
+        <li>Check the saved file to make sure the content cannot be found.</li>
+      </ol>
+      <h2>Important</h2>
+      <ul>
+        <li>Always verify the final PDF before sharing.</li>
+        <li>Keep an original copy in a safe place if you need it.</li>
+        <li>Do not rely on simple drawing/covering for sensitive data; use redaction.</li>
+      </ul>
+    </article>
+  );
+}
