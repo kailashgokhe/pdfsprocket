@@ -200,6 +200,18 @@ export async function buildServer() {
       'guides/merge-pdf-files',
       'guides/split-pdf-pages',
       'guides/jpg-to-pdf',
+      'guides/pdf-to-jpg',
+      'guides/rotate-pdf',
+      'guides/protect-pdf',
+      'guides/unlock-pdf',
+      'guides/remove-pdf-pages',
+      'guides/word-to-pdf',
+      'guides/sign-pdf',
+      'guides/organize-pdf-pages',
+      'guides/watermark-pdf',
+      'guides/excel-to-pdf',
+      'guides/powerpoint-to-pdf',
+      'guides/repair-pdf',
       ...registry
         .list()
         .filter((t) => availability[t.descriptor.id] !== false)

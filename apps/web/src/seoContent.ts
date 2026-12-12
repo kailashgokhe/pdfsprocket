@@ -78,6 +78,66 @@ export const GUIDE_SEO: Record<string, PageSeo> = {
       'Convert JPG images to a PDF in the right order. Tips for scans, file size, and making the result easy to share.',
     path: '/guides/jpg-to-pdf',
   },
+  '/guides/pdf-to-jpg': {
+    title: 'How to Convert PDF to JPG',
+    description: 'Convert PDF pages to JPG images for sharing, uploads, and previews. Simple steps and quality tips.',
+    path: '/guides/pdf-to-jpg',
+  },
+  '/guides/rotate-pdf': {
+    title: 'How to Rotate PDF Pages',
+    description: 'Rotate sideways or upside-down PDF pages and save a corrected file for printing or sharing.',
+    path: '/guides/rotate-pdf',
+  },
+  '/guides/protect-pdf': {
+    title: 'How to Password Protect a PDF',
+    description: 'Add a password to a PDF before sharing. Steps, safety tips, and what to check before sending.',
+    path: '/guides/protect-pdf',
+  },
+  '/guides/unlock-pdf': {
+    title: 'How to Unlock a PDF',
+    description: 'Remove PDF password restrictions when you have the right to do so. Steps and important cautions.',
+    path: '/guides/unlock-pdf',
+  },
+  '/guides/remove-pdf-pages': {
+    title: 'How to Remove Pages From a PDF',
+    description: 'Delete unwanted or blank pages from a PDF and download a clean document.',
+    path: '/guides/remove-pdf-pages',
+  },
+  '/guides/word-to-pdf': {
+    title: 'How to Convert Word to PDF',
+    description: 'Convert Word DOC/DOCX files to PDF while keeping layout easy to share and print.',
+    path: '/guides/word-to-pdf',
+  },
+  '/guides/sign-pdf': {
+    title: 'How to Sign a PDF Online',
+    description: 'Add a signature to a PDF without printing. Simple steps for forms and agreements.',
+    path: '/guides/sign-pdf',
+  },
+  '/guides/organize-pdf-pages': {
+    title: 'How to Organize PDF Pages',
+    description: 'Reorder PDF pages into the right sequence before sharing, printing, or merging.',
+    path: '/guides/organize-pdf-pages',
+  },
+  '/guides/watermark-pdf': {
+    title: 'How to Add a Watermark to a PDF',
+    description: 'Add a Draft or Confidential watermark to a PDF while keeping text readable.',
+    path: '/guides/watermark-pdf',
+  },
+  '/guides/excel-to-pdf': {
+    title: 'How to Convert Excel to PDF',
+    description: 'Convert Excel spreadsheets to PDF for easy sharing and fixed formatting.',
+    path: '/guides/excel-to-pdf',
+  },
+  '/guides/powerpoint-to-pdf': {
+    title: 'How to Convert PowerPoint to PDF',
+    description: 'Convert PPT/PPTX slides to PDF for sharing handouts and proposals with stable layout.',
+    path: '/guides/powerpoint-to-pdf',
+  },
+  '/guides/repair-pdf': {
+    title: 'How to Repair a Damaged PDF',
+    description: 'Try to repair a corrupted or unreadable PDF and recover a file that opens.',
+    path: '/guides/repair-pdf',
+  },
 };
 
 // Keep the SEO title distinct from the on-page H1 where it helps search

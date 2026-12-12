@@ -5,7 +5,25 @@ import { metaFor } from './tools.ts';
 import { ToolIcon, SprocketMark } from './components/icons.tsx';
 import { ToolView } from './components/ToolView.tsx';
 import { About, Contact, Privacy, Terms, Disclaimer, CookiePolicy } from './pages.tsx';
-import { CompressPdfForEmailGuide, CompressPdfUnder1MbGuide, JpgToPdfGuide, MergePdfGuide, SplitPdfGuide } from './guides.tsx';
+import {
+  CompressPdfForEmailGuide,
+  CompressPdfUnder1MbGuide,
+  ExcelToPdfGuide,
+  JpgToPdfGuide,
+  MergePdfGuide,
+  OrganizePdfGuide,
+  PdfToJpgGuide,
+  PptToPdfGuide,
+  ProtectPdfGuide,
+  RemovePagesGuide,
+  RepairPdfGuide,
+  RotatePdfGuide,
+  SignPdfGuide,
+  SplitPdfGuide,
+  UnlockPdfGuide,
+  WatermarkPdfGuide,
+  WordToPdfGuide,
+} from './guides.tsx';
 import { StatsPage } from './StatsPage.tsx';
 import { trackPageview } from './analytics.ts';
 import { SeoForPath } from './SeoRoute.tsx';
@@ -74,6 +92,18 @@ export function App({ initialTools = [] }: { initialTools?: ToolSummary[] } = {}
           <Route path="/guides/merge-pdf-files" element={<MergePdfGuide />} />
           <Route path="/guides/split-pdf-pages" element={<SplitPdfGuide />} />
           <Route path="/guides/jpg-to-pdf" element={<JpgToPdfGuide />} />
+          <Route path="/guides/pdf-to-jpg" element={<PdfToJpgGuide />} />
+          <Route path="/guides/rotate-pdf" element={<RotatePdfGuide />} />
+          <Route path="/guides/protect-pdf" element={<ProtectPdfGuide />} />
+          <Route path="/guides/unlock-pdf" element={<UnlockPdfGuide />} />
+          <Route path="/guides/remove-pdf-pages" element={<RemovePagesGuide />} />
+          <Route path="/guides/word-to-pdf" element={<WordToPdfGuide />} />
+          <Route path="/guides/sign-pdf" element={<SignPdfGuide />} />
+          <Route path="/guides/organize-pdf-pages" element={<OrganizePdfGuide />} />
+          <Route path="/guides/watermark-pdf" element={<WatermarkPdfGuide />} />
+          <Route path="/guides/excel-to-pdf" element={<ExcelToPdfGuide />} />
+          <Route path="/guides/powerpoint-to-pdf" element={<PptToPdfGuide />} />
+          <Route path="/guides/repair-pdf" element={<RepairPdfGuide />} />
           <Route path="/stats" element={<StatsPage />} />
           <Route path="/:toolId" element={<ToolPage tools={tools} onBack={goHome} />} />
           <Route path="*" element={<NotFound onBack={goHome} />} />
@@ -209,6 +239,18 @@ function Home({ tools, error }: { tools: ToolSummary[]; error: string | null }) 
           <li><Link to="/guides/merge-pdf-files">Merge PDF files</Link></li>
           <li><Link to="/guides/split-pdf-pages">Split a PDF</Link></li>
           <li><Link to="/guides/jpg-to-pdf">Convert JPG to PDF</Link></li>
+          <li><Link to="/guides/pdf-to-jpg">Convert PDF to JPG</Link></li>
+          <li><Link to="/guides/word-to-pdf">Convert Word to PDF</Link></li>
+          <li><Link to="/guides/excel-to-pdf">Convert Excel to PDF</Link></li>
+          <li><Link to="/guides/powerpoint-to-pdf">Convert PowerPoint to PDF</Link></li>
+          <li><Link to="/guides/rotate-pdf">Rotate PDF pages</Link></li>
+          <li><Link to="/guides/remove-pdf-pages">Remove PDF pages</Link></li>
+          <li><Link to="/guides/organize-pdf-pages">Organize PDF pages</Link></li>
+          <li><Link to="/guides/protect-pdf">Protect a PDF</Link></li>
+          <li><Link to="/guides/unlock-pdf">Unlock a PDF</Link></li>
+          <li><Link to="/guides/sign-pdf">Sign a PDF</Link></li>
+          <li><Link to="/guides/watermark-pdf">Watermark a PDF</Link></li>
+          <li><Link to="/guides/repair-pdf">Repair a PDF</Link></li>
         </ul>
       </section>
 

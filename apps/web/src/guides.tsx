@@ -267,3 +267,331 @@ export function JpgToPdfGuide() {
     </article>
   );
 }
+
+export function PdfToJpgGuide() {
+  return (
+    <article className="tool-content guide" data-reveal>
+      <GuideBreadcrumb title="Convert PDF to JPG" />
+      <p className="guide__eyebrow">PDF guide</p>
+      <h1>How to Convert PDF to JPG</h1>
+      <p>
+        Converting a PDF to JPG is useful when you need an image for a website, chat app, slide, or a
+        form that accepts pictures but not PDFs. Each PDF page can be turned into a JPG image you can
+        preview and share easily.
+      </p>
+      <p>Use <Link to="/pdf-to-jpg">PDF to JPG</Link> to export PDF pages as images.</p>
+      <h2>Steps</h2>
+      <ol>
+        <li>Open <Link to="/pdf-to-jpg">PDF to JPG</Link> and upload your PDF.</li>
+        <li>Convert the pages.</li>
+        <li>Download the JPG output and check image clarity.</li>
+      </ol>
+      <h2>Tips</h2>
+      <ul>
+        <li>For small text, use a higher-quality source PDF when possible.</li>
+        <li>If you only need one page, extract it first with <Link to="/extract-pages">Extract Pages</Link>.</li>
+        <li>To go the other way, use <Link to="/jpg-to-pdf">JPG to PDF</Link>.</li>
+      </ul>
+    </article>
+  );
+}
+
+export function RotatePdfGuide() {
+  return (
+    <article className="tool-content guide" data-reveal>
+      <GuideBreadcrumb title="Rotate PDF" />
+      <p className="guide__eyebrow">PDF guide</p>
+      <h1>How to Rotate PDF Pages</h1>
+      <p>
+        Scanned PDFs often come out sideways or upside down. Rotating the pages fixes reading direction
+        before you print, share, or merge the file with other documents.
+      </p>
+      <p>Use <Link to="/rotate-pdf">Rotate PDF</Link> to turn pages left or right.</p>
+      <h2>Steps</h2>
+      <ol>
+        <li>Open <Link to="/rotate-pdf">Rotate PDF</Link>.</li>
+        <li>Upload the PDF.</li>
+        <li>Choose the rotation direction/pages needed.</li>
+        <li>Download and check the result.</li>
+      </ol>
+      <h2>Good to know</h2>
+      <p>
+        If only some pages are wrong, rotate after checking page order. You can also <Link to="/organize-pdf">organize pages</Link> or <Link to="/merge-pdf">merge PDFs</Link> after fixing rotation.
+      </p>
+    </article>
+  );
+}
+
+export function ProtectPdfGuide() {
+  return (
+    <article className="tool-content guide" data-reveal>
+      <GuideBreadcrumb title="Protect a PDF" />
+      <p className="guide__eyebrow">PDF guide</p>
+      <h1>How to Password Protect a PDF</h1>
+      <p>
+        Password protection can help when you need to share a PDF and want to reduce casual access.
+        It is useful for invoices, forms, or documents sent over email, but it is not a replacement
+        for careful sharing.
+      </p>
+      <p>Use <Link to="/protect-pdf">Protect PDF</Link> to add a password.</p>
+      <h2>Steps</h2>
+      <ol>
+        <li>Open <Link to="/protect-pdf">Protect PDF</Link>.</li>
+        <li>Upload your PDF.</li>
+        <li>Set a strong password you can share safely.</li>
+        <li>Download the protected file and test it.</li>
+      </ol>
+      <h2>Tips</h2>
+      <ul>
+        <li>Keep a backup of the original file.</li>
+        <li>Share the password through a different channel than the file.</li>
+        <li>If you need to remove a password later, use <Link to="/unlock-pdf">Unlock PDF</Link> (only for files you own/have rights to).</li>
+      </ul>
+    </article>
+  );
+}
+
+export function UnlockPdfGuide() {
+  return (
+    <article className="tool-content guide" data-reveal>
+      <GuideBreadcrumb title="Unlock a PDF" />
+      <p className="guide__eyebrow">PDF guide</p>
+      <h1>How to Unlock a PDF</h1>
+      <p>
+        If you have a PDF you own but it is password-protected or restricted, unlocking it can make
+        editing, printing, or combining easier. Only unlock files you have permission to use.
+      </p>
+      <p>Use <Link to="/unlock-pdf">Unlock PDF</Link> to remove restrictions when you have the right to do so.</p>
+      <h2>Steps</h2>
+      <ol>
+        <li>Open <Link to="/unlock-pdf">Unlock PDF</Link>.</li>
+        <li>Upload the PDF.</li>
+        <li>Provide the password if required.</li>
+        <li>Download the unlocked copy.</li>
+      </ol>
+      <h2>Important</h2>
+      <p>
+        Do not use unlock tools for documents you do not own or are not authorized to modify. For adding protection instead, use <Link to="/protect-pdf">Protect PDF</Link>.
+      </p>
+    </article>
+  );
+}
+
+export function RemovePagesGuide() {
+  return (
+    <article className="tool-content guide" data-reveal>
+      <GuideBreadcrumb title="Remove PDF Pages" />
+      <p className="guide__eyebrow">PDF guide</p>
+      <h1>How to Remove Pages From a PDF</h1>
+      <p>
+        Sometimes a PDF contains extra pages: blank scans, cover pages, duplicates, or pages you do not
+        want to share. Removing them keeps the document clean and can reduce file size.
+      </p>
+      <p>Use <Link to="/remove-pages">Remove Pages</Link> to delete unwanted pages.</p>
+      <h2>Steps</h2>
+      <ol>
+        <li>Open <Link to="/remove-pages">Remove Pages</Link>.</li>
+        <li>Upload the PDF.</li>
+        <li>Select the pages to remove.</li>
+        <li>Download the cleaned PDF.</li>
+      </ol>
+      <h2>Related tools</h2>
+      <p>
+        Need to keep only certain pages? Use <Link to="/extract-pages">Extract Pages</Link>. Need to reorder? Use <Link to="/organize-pdf">Organize PDF</Link>.
+      </p>
+    </article>
+  );
+}
+export function WordToPdfGuide() {
+  return (
+    <article className="tool-content guide" data-reveal>
+      <GuideBreadcrumb title="Word to PDF" />
+      <p className="guide__eyebrow">PDF guide</p>
+      <h1>How to Convert Word to PDF</h1>
+      <p>
+        Converting a Word document to PDF keeps the layout consistent when you share it. PDFs are easier
+        to open on different devices and are commonly required for job applications, forms, and reports.
+      </p>
+      <p>Use <Link to="/word-to-pdf">Word to PDF</Link> to convert DOC/DOCX files.</p>
+      <h2>Steps</h2>
+      <ol>
+        <li>Open <Link to="/word-to-pdf">Word to PDF</Link>.</li>
+        <li>Upload your Word file.</li>
+        <li>Convert and download the PDF.</li>
+        <li>Review fonts, spacing, and page breaks.</li>
+      </ol>
+      <h2>Tips</h2>
+      <ul>
+        <li>Use common fonts for the most predictable layout.</li>
+        <li>If the file is large, compress after conversion with <Link to="/compress-pdf">Compress PDF</Link>.</li>
+        <li>If you need to combine the converted file with others, use <Link to="/merge-pdf">Merge PDF</Link>.</li>
+      </ul>
+    </article>
+  );
+}
+
+export function SignPdfGuide() {
+  return (
+    <article className="tool-content guide" data-reveal>
+      <GuideBreadcrumb title="Sign a PDF" />
+      <p className="guide__eyebrow">PDF guide</p>
+      <h1>How to Sign a PDF Online</h1>
+      <p>
+        Signing a PDF lets you return forms and agreements without printing. You can add a signature to
+        the document and download the signed copy for email or upload.
+      </p>
+      <p>Use <Link to="/sign-pdf">Sign PDF</Link> to add your signature.</p>
+      <h2>Steps</h2>
+      <ol>
+        <li>Open <Link to="/sign-pdf">Sign PDF</Link>.</li>
+        <li>Upload the PDF.</li>
+        <li>Place your signature where needed.</li>
+        <li>Download the signed PDF and verify it looks correct.</li>
+      </ol>
+      <h2>Tips</h2>
+      <ul>
+        <li>Check the signature placement before sending.</li>
+        <li>Keep an unsigned copy for your records.</li>
+        <li>If the file is too big to email, use <Link to="/compress-pdf">Compress PDF</Link>.</li>
+      </ul>
+    </article>
+  );
+}
+
+export function OrganizePdfGuide() {
+  return (
+    <article className="tool-content guide" data-reveal>
+      <GuideBreadcrumb title="Organize PDF Pages" />
+      <p className="guide__eyebrow">PDF guide</p>
+      <h1>How to Organize PDF Pages</h1>
+      <p>
+        Organizing a PDF means putting pages in the right order before you share it. This is helpful for
+        scanned documents, reports assembled from multiple sources, or files with pages out of sequence.
+      </p>
+      <p>Use <Link to="/organize-pdf">Organize PDF</Link> to reorder pages.</p>
+      <h2>Steps</h2>
+      <ol>
+        <li>Open <Link to="/organize-pdf">Organize PDF</Link>.</li>
+        <li>Upload your PDF.</li>
+        <li>Reorder pages into the correct sequence.</li>
+        <li>Download and review the final document.</li>
+      </ol>
+      <h2>Related tools</h2>
+      <p>
+        You can also <Link to="/remove-pages">remove pages</Link>, <Link to="/rotate-pdf">rotate pages</Link>, or <Link to="/merge-pdf">merge PDFs</Link> depending on what the document needs.
+      </p>
+    </article>
+  );
+}
+
+export function WatermarkPdfGuide() {
+  return (
+    <article className="tool-content guide" data-reveal>
+      <GuideBreadcrumb title="Watermark a PDF" />
+      <p className="guide__eyebrow">PDF guide</p>
+      <h1>How to Add a Watermark to a PDF</h1>
+      <p>
+        A watermark can label a document as Draft, Confidential, or Copy. It helps set expectations when
+        sharing previews or internal documents.
+      </p>
+      <p>Use <Link to="/watermark-pdf">Watermark PDF</Link> to add text over pages.</p>
+      <h2>Steps</h2>
+      <ol>
+        <li>Open <Link to="/watermark-pdf">Watermark PDF</Link>.</li>
+        <li>Upload the PDF.</li>
+        <li>Enter watermark text and settings.</li>
+        <li>Download and confirm readability.</li>
+      </ol>
+      <h2>Tips</h2>
+      <ul>
+        <li>Keep watermark opacity low enough that content stays readable.</li>
+        <li>Use clear labels like “DRAFT” or “CONFIDENTIAL”.</li>
+        <li>For stronger access control, consider <Link to="/protect-pdf">password protection</Link>.</li>
+      </ul>
+    </article>
+  );
+}
+
+export function ExcelToPdfGuide() {
+  return (
+    <article className="tool-content guide" data-reveal>
+      <GuideBreadcrumb title="Excel to PDF" />
+      <p className="guide__eyebrow">PDF guide</p>
+      <h1>How to Convert Excel to PDF</h1>
+      <p>
+        Converting an Excel spreadsheet to PDF makes it easier to share a fixed version of your table or
+        report. The recipient can view it without changing cells or needing Excel.
+      </p>
+      <p>Use <Link to="/excel-to-pdf">Excel to PDF</Link> to convert spreadsheets.</p>
+      <h2>Steps</h2>
+      <ol>
+        <li>Open <Link to="/excel-to-pdf">Excel to PDF</Link>.</li>
+        <li>Upload your Excel file.</li>
+        <li>Convert and download the PDF.</li>
+        <li>Check column widths and page breaks.</li>
+      </ol>
+      <h2>Tips</h2>
+      <ul>
+        <li>Set print area and page layout in Excel before converting for best results.</li>
+        <li>If the PDF is large, use <Link to="/compress-pdf">Compress PDF</Link>.</li>
+        <li>If you need to combine multiple sheets or files, use <Link to="/merge-pdf">Merge PDF</Link> after conversion.</li>
+      </ul>
+    </article>
+  );
+}
+
+export function PptToPdfGuide() {
+  return (
+    <article className="tool-content guide" data-reveal>
+      <GuideBreadcrumb title="PowerPoint to PDF" />
+      <p className="guide__eyebrow">PDF guide</p>
+      <h1>How to Convert PowerPoint to PDF</h1>
+      <p>
+        Saving a PowerPoint as PDF makes it easy to share slides without layout shifts or missing fonts.
+        It is a common format for handouts, lecture notes, and proposals.
+      </p>
+      <p>Use <Link to="/powerpoint-to-pdf">PowerPoint to PDF</Link> to convert presentations.</p>
+      <h2>Steps</h2>
+      <ol>
+        <li>Open <Link to="/powerpoint-to-pdf">PowerPoint to PDF</Link>.</li>
+        <li>Upload your PPT/PPTX file.</li>
+        <li>Convert and download the PDF.</li>
+        <li>Check slide order and visuals.</li>
+      </ol>
+      <h2>Tips</h2>
+      <ul>
+        <li>Review slide size before converting.</li>
+        <li>Compress the final PDF if you need to email it with <Link to="/compress-pdf">Compress PDF</Link>.</li>
+        <li>To combine with other documents, use <Link to="/merge-pdf">Merge PDF</Link>.</li>
+      </ul>
+    </article>
+  );
+}
+
+export function RepairPdfGuide() {
+  return (
+    <article className="tool-content guide" data-reveal>
+      <GuideBreadcrumb title="Repair a PDF" />
+      <p className="guide__eyebrow">PDF guide</p>
+      <h1>How to Repair a Damaged PDF</h1>
+      <p>
+        A PDF may fail to open because of an incomplete download, transfer error, or file corruption.
+        Repairing can recover the structure so the document opens again.
+      </p>
+      <p>Use <Link to="/repair-pdf">Repair PDF</Link> to attempt recovery.</p>
+      <h2>Steps</h2>
+      <ol>
+        <li>Open <Link to="/repair-pdf">Repair PDF</Link>.</li>
+        <li>Upload the damaged PDF.</li>
+        <li>Run repair and download the result.</li>
+        <li>Open the repaired file and verify important pages.</li>
+      </ol>
+      <h2>Tips</h2>
+      <ul>
+        <li>Keep the original file as a backup.</li>
+        <li>If repair fails, try downloading the file again from the source.</li>
+        <li>After repair, consider <Link to="/compress-pdf">compressing</Link> or <Link to="/flatten-pdf">flattening</Link> for sharing.</li>
+      </ul>
+    </article>
+  );
+}
