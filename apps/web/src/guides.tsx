@@ -690,3 +690,60 @@ export function RedactPdfGuide() {
     </article>
   );
 }
+
+export function DeletePdfPagesGuide() {
+  return (
+    <article className="tool-content guide" data-reveal>
+      <GuideBreadcrumb title="Delete Pages from a PDF" />
+      <p className="guide__eyebrow">PDF guide</p>
+      <h1>How to Delete Pages From a PDF</h1>
+      <p>
+        If you need to delete pages from a PDF, you can remove unwanted, blank, or extra pages and
+        download a clean document. This is useful for scanned files, forms with extra sheets, or
+        documents that contain pages you do not want to share.
+      </p>
+      <p>Use <Link to="/remove-pages">Remove Pages</Link> to delete PDF pages online.</p>
+      <h2>Steps</h2>
+      <ol>
+        <li>Open <Link to="/remove-pages">Remove Pages</Link>.</li>
+        <li>Upload your PDF.</li>
+        <li>Select the pages you want to delete.</li>
+        <li>Download the updated PDF and check the result.</li>
+      </ol>
+      <h2>Delete vs extract</h2>
+      <ul>
+        <li><strong>Delete pages:</strong> remove unwanted pages and keep the rest.</li>
+        <li><strong>Extract pages:</strong> keep only selected pages in a new PDF.</li>
+        <li><strong>Split PDF:</strong> separate a document into multiple files.</li>
+      </ul>
+    </article>
+  );
+}
+
+export function SavePdfAsJpgGuide() {
+  return (
+    <article className="tool-content guide" data-reveal>
+      <GuideBreadcrumb title="Save PDF as JPG" />
+      <p className="guide__eyebrow">PDF guide</p>
+      <h1>How to Save a PDF as JPG</h1>
+      <p>
+        Saving a PDF as JPG converts each page into an image. This is helpful when you need to share a
+        page in chat, upload an image to a form, or use a PDF page in a presentation.
+      </p>
+      <p>Use <Link to="/pdf-to-jpg">PDF to JPG</Link> to convert PDF pages to JPG images.</p>
+      <h2>Steps</h2>
+      <ol>
+        <li>Open <Link to="/pdf-to-jpg">PDF to JPG</Link>.</li>
+        <li>Upload your PDF.</li>
+        <li>Convert the pages.</li>
+        <li>Download the JPG images and check quality.</li>
+      </ol>
+      <h2>Tips</h2>
+      <ul>
+        <li>If you need only one page, extract it first with <Link to="/extract-pages">Extract Pages</Link>.</li>
+        <li>For better readability, start with a clear, high-quality PDF.</li>
+        <li>To turn images back into a document, use <Link to="/jpg-to-pdf">JPG to PDF</Link>.</li>
+      </ul>
+    </article>
+  );
+}

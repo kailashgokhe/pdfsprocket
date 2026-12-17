@@ -30,19 +30,21 @@ const CONTENT: Record<string, Omit<ToolContent, 'related'>> = {
     ],
   },
   'rotate-pdf': {
-    intro: 'Rotate PDF turns pages to the correct orientation in 90-degree steps. Use it to fix sideways scans or photos without re-exporting each page by hand.',
+    intro: 'Rotate PDF turns pages to the correct orientation in 90-degree steps. Use it to fix sideways scans or photos without re-exporting each page by hand. You can rotate all pages or just a single page.',
     steps: ['Upload your PDF.', 'Pick the rotation angle and which pages to rotate.', 'Download the corrected PDF.'],
     faqs: [
       { q: 'Can I rotate only some pages?', a: 'Yes. Leave the page field blank to rotate everything, or list specific pages.' },
+      { q: 'Can I rotate a single page in a PDF?', a: 'Yes. Enter that page number in the pages field and choose the rotation angle.' },
       { q: 'Is rotation permanent?', a: 'The rotation is written into the output file, so every viewer shows the new orientation.' },
     ],
   },
   'remove-pages': {
-    intro: 'Remove Pages deletes unwanted pages and keeps the remainder in a single PDF. It is useful for stripping blank scans, cover sheets or outdated sections.',
+    intro: 'Remove Pages deletes unwanted pages and keeps the remainder in a single PDF. Use it when you need to delete pages from a PDF, strip blank scans, remove cover sheets, or cut outdated sections.',
     steps: ['Add your PDF.', 'Enter the pages to delete.', 'Download the trimmed document.'],
     faqs: [
       { q: 'Can I restore a page later?', a: 'Keep the original file. The output is a new document without the removed pages.' },
       { q: 'What happens to page numbering?', a: 'Remaining pages close up in order, so the document is continuous.' },
+      { q: 'Is this the same as deleting pages from a PDF?', a: 'Yes. Removing pages deletes the selected pages from the output PDF while keeping the rest.' },
     ],
   },
   'extract-pages': {
@@ -196,11 +198,12 @@ const CONTENT: Record<string, Omit<ToolContent, 'related'>> = {
     ],
   },
   'pdf-to-jpg': {
-    intro: 'PDF to JPG exports each page as a high-quality image. Handy for thumbnails, slide previews or sharing a page on a platform that does not accept PDFs.',
+    intro: 'PDF to JPG exports each page as a high-quality image. Handy for thumbnails, slide previews, or when you need to save a PDF as JPG for a platform that does not accept PDFs.',
     steps: ['Upload a PDF.', 'Set the image quality.', 'Download the JPG images.'],
     faqs: [
       { q: 'Do I get one image per page?', a: 'Yes, each page becomes its own JPG.' },
       { q: 'Can I control resolution?', a: 'Quality settings let you balance sharpness and file size.' },
+      { q: 'Can I save a PDF as JPG?', a: 'Yes. Upload the PDF and this tool converts its pages into JPG images you can download.' },
     ],
   },
   'pdf-to-pdfa': {

@@ -215,6 +215,8 @@ export async function buildServer() {
       'guides/concatenate-pdf',
       'guides/separate-pdf-pages',
       'guides/redact-pdf',
+      'guides/delete-pdf-pages',
+      'guides/save-pdf-as-jpg',
       ...registry
         .list()
         .filter((t) => availability[t.descriptor.id] !== false)

@@ -153,6 +153,16 @@ export const GUIDE_SEO: Record<string, PageSeo> = {
     description: 'Redact sensitive information from a PDF and save a redacted copy after checking the result.',
     path: '/guides/redact-pdf',
   },
+  '/guides/delete-pdf-pages': {
+    title: 'How to Delete Pages From a PDF',
+    description: 'Delete unwanted pages from a PDF and download a clean file. Simple steps for removing extra or blank pages.',
+    path: '/guides/delete-pdf-pages',
+  },
+  '/guides/save-pdf-as-jpg': {
+    title: 'How to Save a PDF as JPG',
+    description: 'Save PDF pages as JPG images for sharing, uploads, and presentations. Quick steps and quality tips.',
+    path: '/guides/save-pdf-as-jpg',
+  },
 };
 
 // Keep the SEO title distinct from the on-page H1 where it helps search

@@ -9,6 +9,7 @@ import {
   CompressPdfForEmailGuide,
   CompressPdfUnder1MbGuide,
   ConcatenatePdfGuide,
+  DeletePdfPagesGuide,
   ExcelToPdfGuide,
   JpgToPdfGuide,
   MergePdfGuide,
@@ -20,6 +21,7 @@ import {
   RemovePagesGuide,
   RepairPdfGuide,
   RotatePdfGuide,
+  SavePdfAsJpgGuide,
   SeparatePdfPagesGuide,
   SignPdfGuide,
   SplitPdfGuide,
@@ -110,6 +112,8 @@ export function App({ initialTools = [] }: { initialTools?: ToolSummary[] } = {}
           <Route path="/guides/concatenate-pdf" element={<ConcatenatePdfGuide />} />
           <Route path="/guides/separate-pdf-pages" element={<SeparatePdfPagesGuide />} />
           <Route path="/guides/redact-pdf" element={<RedactPdfGuide />} />
+          <Route path="/guides/delete-pdf-pages" element={<DeletePdfPagesGuide />} />
+          <Route path="/guides/save-pdf-as-jpg" element={<SavePdfAsJpgGuide />} />
           <Route path="/stats" element={<StatsPage />} />
           <Route path="/:toolId" element={<ToolPage tools={tools} onBack={goHome} />} />
           <Route path="*" element={<NotFound onBack={goHome} />} />
@@ -248,11 +252,13 @@ function Home({ tools, error }: { tools: ToolSummary[]; error: string | null }) 
           <li><Link to="/guides/separate-pdf-pages">Separate PDF pages</Link></li>
           <li><Link to="/guides/jpg-to-pdf">Convert JPG to PDF</Link></li>
           <li><Link to="/guides/pdf-to-jpg">Convert PDF to JPG</Link></li>
+          <li><Link to="/guides/save-pdf-as-jpg">Save PDF as JPG</Link></li>
           <li><Link to="/guides/word-to-pdf">Convert Word to PDF</Link></li>
           <li><Link to="/guides/excel-to-pdf">Convert Excel to PDF</Link></li>
           <li><Link to="/guides/powerpoint-to-pdf">Convert PowerPoint to PDF</Link></li>
           <li><Link to="/guides/rotate-pdf">Rotate PDF pages</Link></li>
           <li><Link to="/guides/remove-pdf-pages">Remove PDF pages</Link></li>
+          <li><Link to="/guides/delete-pdf-pages">Delete PDF pages</Link></li>
           <li><Link to="/guides/organize-pdf-pages">Organize PDF pages</Link></li>
           <li><Link to="/guides/protect-pdf">Protect a PDF</Link></li>
           <li><Link to="/guides/unlock-pdf">Unlock a PDF</Link></li>
