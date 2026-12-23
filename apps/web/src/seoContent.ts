@@ -69,7 +69,7 @@ export const GUIDE_SEO: Record<string, PageSeo> = {
   '/guides/split-pdf-pages': {
     title: 'How to Split a PDF Into Pages or Ranges',
     description:
-      'Step-by-step guide to splitting a PDF into separate pages or ranges for email, uploads, and sharing.',
+      'How to split PDF pages into separate files or ranges. Free steps to divide a PDF for email, uploads, and sharing.',
     path: '/guides/split-pdf-pages',
   },
   '/guides/jpg-to-pdf': {
@@ -85,7 +85,7 @@ export const GUIDE_SEO: Record<string, PageSeo> = {
   },
   '/guides/rotate-pdf': {
     title: 'How to Rotate PDF Pages',
-    description: 'Rotate sideways or upside-down PDF pages and save a corrected file for printing or sharing.',
+    description: 'Rotate a PDF online: turn sideways or upside-down pages left or right, fix one page or all pages, then download.',
     path: '/guides/rotate-pdf',
   },
   '/guides/protect-pdf': {
@@ -95,7 +95,7 @@ export const GUIDE_SEO: Record<string, PageSeo> = {
   },
   '/guides/unlock-pdf': {
     title: 'How to Unlock a PDF',
-    description: 'Remove PDF password restrictions when you have the right to do so. Steps and important cautions.',
+    description: 'Unlock a PDF when you have the password or permission. Remove restrictions and download an accessible copy.',
     path: '/guides/unlock-pdf',
   },
   '/guides/remove-pdf-pages': {
@@ -130,12 +130,12 @@ export const GUIDE_SEO: Record<string, PageSeo> = {
   },
   '/guides/powerpoint-to-pdf': {
     title: 'How to Convert PowerPoint to PDF',
-    description: 'Convert PPT/PPTX slides to PDF for sharing handouts and proposals with stable layout.',
+    description: 'Convert PowerPoint or PPT to PDF online. Keep slide layout stable and share a file anyone can open.',
     path: '/guides/powerpoint-to-pdf',
   },
   '/guides/repair-pdf': {
     title: 'How to Repair a Damaged PDF',
-    description: 'Try to repair a corrupted or unreadable PDF and recover a file that opens.',
+    description: 'Repair a damaged or corrupted PDF online. Try to recover a file that will not open and download the result.',
     path: '/guides/repair-pdf',
   },
   '/guides/concatenate-pdf': {

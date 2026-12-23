@@ -303,20 +303,22 @@ export function RotatePdfGuide() {
       <p className="guide__eyebrow">PDF guide</p>
       <h1>How to Rotate PDF Pages</h1>
       <p>
-        Scanned PDFs often come out sideways or upside down. Rotating the pages fixes reading direction
-        before you print, share, or merge the file with other documents.
+        Scanned PDFs often come out sideways or upside down. If you need to rotate a PDF, flip a page,
+        or turn pages left or right, you can fix the reading direction before you print, share, or
+        merge the file with other documents.
       </p>
-      <p>Use <Link to="/rotate-pdf">Rotate PDF</Link> to turn pages left or right.</p>
+      <p>Use <Link to="/rotate-pdf">Rotate PDF</Link> to rotate PDF pages online.</p>
       <h2>Steps</h2>
       <ol>
         <li>Open <Link to="/rotate-pdf">Rotate PDF</Link>.</li>
         <li>Upload the PDF.</li>
-        <li>Choose the rotation direction/pages needed.</li>
+        <li>Choose the rotation direction and the pages you need to rotate.</li>
         <li>Download and check the result.</li>
       </ol>
       <h2>Good to know</h2>
       <p>
-        If only some pages are wrong, rotate after checking page order. You can also <Link to="/organize-pdf">organize pages</Link> or <Link to="/merge-pdf">merge PDFs</Link> after fixing rotation.
+        You can rotate all pages or just a single page. If only some pages are wrong, rotate after checking
+        page order. You can also <Link to="/organize-pdf">organize pages</Link> or <Link to="/merge-pdf">merge PDFs</Link> after fixing rotation.
       </p>
     </article>
   );
