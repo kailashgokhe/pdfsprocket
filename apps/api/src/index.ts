@@ -239,7 +239,10 @@ export async function buildServer() {
   });
 
   app.get('/api/tools', async () => ({
-    tools: registry.list().map(({ descriptor }) => ({
+    tools: registry
+      .list()
+      .filter(({ descriptor }) => (availability[descriptor.id] ?? true) !== false)
+      .map(({ descriptor }) => ({
       id: descriptor.id,
       title: descriptor.title,
       summary: descriptor.summary,

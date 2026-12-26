@@ -150,13 +150,38 @@ export function ToolView({ tool, related = [], onBack }: ToolViewProps) {
         ← All tools
       </button>
 
-      <header className="workspace__head" style={{ borderColor: meta.accent }}>
+      <header className="workspace__head" style={{ ['--accent' as string]: meta.accent, borderColor: meta.accent }}>
         <span className="workspace__icon" style={{ background: meta.accent }}>
           <ToolIcon id={tool.id} size={26} />
         </span>
-        <div>
+        <div className="workspace__head-copy">
+          <p className="workspace__eyebrow">PDFSprocket tool</p>
           <h1>{tool.title}</h1>
           <p>{tool.summary}</p>
+          <div className="workspace__meta" aria-label="Tool benefits">
+            <span>Free</span>
+            <span>No sign-up</span>
+            <span>Auto-deleted in 2 hours</span>
+          </div>
+        </div>
+        <div className="workspace__art" aria-hidden="true">
+          <svg viewBox="0 0 160 120" width="160" height="120" focusable="false">
+            <defs>
+              <linearGradient id="twg" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="currentColor" stopOpacity="0.22" />
+                <stop offset="100%" stopColor="currentColor" stopOpacity="0.04" />
+              </linearGradient>
+            </defs>
+            <circle cx="112" cy="42" r="34" fill="url(#twg)" />
+            <circle cx="44" cy="82" r="22" fill="url(#twg)" />
+            <rect x="42" y="22" width="52" height="72" rx="10" fill="#fff" stroke="currentColor" strokeOpacity="0.25" />
+            <path d="M78 22 H84 A10 10 0 0 1 94 32 V38 H88 A10 10 0 0 1 78 28 Z" fill="currentColor" fillOpacity="0.10" />
+            <rect x="52" y="40" width="24" height="4" rx="2" fill="currentColor" fillOpacity="0.18" />
+            <rect x="52" y="50" width="32" height="4" rx="2" fill="currentColor" fillOpacity="0.12" />
+            <rect x="52" y="60" width="28" height="4" rx="2" fill="currentColor" fillOpacity="0.12" />
+            <rect x="52" y="74" width="20" height="10" rx="5" fill="currentColor" fillOpacity="0.16" />
+            <path d="M100 72l10 10 18-20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </div>
       </header>
 

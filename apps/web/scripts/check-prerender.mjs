@@ -31,14 +31,17 @@ async function loadTools() {
       availability = avail.availabilityFor(ids, await avail.probeAvailabilityDeps());
     }
 
-    return registry.list().map(({ descriptor }) => ({
-      id: descriptor.id,
-      title: descriptor.title,
-      summary: descriptor.summary,
-      category: descriptor.category,
-      available: availability[descriptor.id] ?? true,
-      limits: { minFiles: descriptor.minFiles, maxFiles: descriptor.maxFiles, maxBytesPerFile: descriptor.maxBytesPerFile },
-    }));
+    return registry
+      .list()
+      .map(({ descriptor }) => ({
+        id: descriptor.id,
+        title: descriptor.title,
+        summary: descriptor.summary,
+        category: descriptor.category,
+        available: availability[descriptor.id] ?? true,
+        limits: { minFiles: descriptor.minFiles, maxFiles: descriptor.maxFiles, maxBytesPerFile: descriptor.maxBytesPerFile },
+      }))
+      .filter((tool) => tool.available !== false);
   }
   const base = process.env.PDFSPROCKET_API_URL ?? 'http://127.0.0.1:8080';
   const response = await fetch(base + '/api/tools');
